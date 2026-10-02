@@ -40,7 +40,7 @@
 
 ## Screenshots of application
 ### Landing page
-![Landing page](../assets/images/landingpage_screen.png)
+<img src="../assets/images/landingpage_screen.png" alt="Landing page" width="300">
 
 3 buttons that allow you to navigate to the desired screen:
 
@@ -49,7 +49,7 @@
 - Budget
 
 ### Profile
-![Profile screen](../assets/images/profile_screen.png)
+<img src="../assets/images/profile_screen.png" alt="Profile screen" width="300">
 
 Allows you to create and save a profile with fields:
 
@@ -60,8 +60,7 @@ Allows you to create and save a profile with fields:
 saved profiles are shown in a list underneath to confirm successful creation
 
 ### Expenses
-![Expenses screen](../assets/images/expenses_screen.png)
-
+<img src="../assets/images/expenses_screen.png" alt="Expenses screen" width="300">
 - Recent expenses
 - Amount, category and date for each expense
 - Total expenses
@@ -69,8 +68,7 @@ saved profiles are shown in a list underneath to confirm successful creation
 **Add expense** form fields: amount, category, date, description.
 
 ### Budget
-![Budget screen](../assets/images/budget_screen.png)
-
+<img src="../assets/images/budget_screen.png" alt="Budget screen" width="300">
 - Monthly budget
 - Amount spent
 - Amount remaining
