@@ -57,15 +57,16 @@ Allows you to create and save a profile with fields:
 - email (required)
 - phone (optional)
 - about me (to understand and have more info on the person's spending or goals)
+        
+
 saved profiles are shown in a list underneath to confirm successful creation
 
 ### Expenses
 <img src="../assets/images/expenses_screen.png" alt="Expenses screen" width="300">
 - Recent expenses
-- Amount, category and date for each expense
+- Name, amount, category and date for each expense
 - Total expenses
 
-**Add expense** form fields: amount, category, date, description.
 
 ### Budget
 <img src="../assets/images/budget_screen.png" alt="Budget screen" width="300">
