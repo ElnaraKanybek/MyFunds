@@ -9,6 +9,9 @@
 ## Goal:
 
 - It is a budgeting app that helps students that struggle financially to save-up. The application includes many screens that allows students to manage and create budgets based on their needs. 
+- We are planning on adding a dashboard that gives students a quick overview of their financial situation, including their current balance, total income, total expenses, and remaining budget.
+- The application will also include progress bars to visually show students how much of their budget they have used and how close they are to reaching their savings goals.
+- Students can also add and manage income and expenses, allowing the application to calculate their available balance and show how much money they have left to spend.
 
 ## Quick-start
 
