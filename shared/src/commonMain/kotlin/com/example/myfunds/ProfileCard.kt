@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.dp
  */
 
 @Composable
-fun ProfileCard(profile: Profile, onDelete: () -> Unit) {
+fun ProfileCard(
+    profile: Profile,
+    onDelete: () -> Unit,
+) {
     Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(modifier = Modifier.padding(12.dp)) {
             Avatar(name = profile.name, size = 48.dp)
@@ -34,8 +37,12 @@ fun ProfileCard(profile: Profile, onDelete: () -> Unit) {
             Column {
                 Text(profile.name, style = MaterialTheme.typography.titleMedium)
                 Text(profile.email, style = MaterialTheme.typography.bodyMedium)
-                if (profile.phone.isNotEmpty()) { Text(profile.phone, style = MaterialTheme.typography.bodyMedium) }
-                if (profile.about.isNotEmpty()) { Text(profile.about, style = MaterialTheme.typography.bodySmall) }
+                if (profile.phone.isNotEmpty()) {
+                    Text(profile.phone, style = MaterialTheme.typography.bodyMedium)
+                }
+                if (profile.about.isNotEmpty()) {
+                    Text(profile.about, style = MaterialTheme.typography.bodySmall)
+                }
                 TextButton(onClick = onDelete) { Text("Delete") }
             }
         }

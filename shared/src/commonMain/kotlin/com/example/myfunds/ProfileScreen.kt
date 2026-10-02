@@ -35,46 +35,55 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen() {
-
-    var name by rememberSaveable {mutableStateOf("")}
-    var email by rememberSaveable {mutableStateOf("")}
-    var phone by rememberSaveable {mutableStateOf("")}
-    var about by rememberSaveable {mutableStateOf("")}
-    var showSaved by rememberSaveable {mutableStateOf(false) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var about by rememberSaveable { mutableStateOf("") }
+    var showSaved by rememberSaveable { mutableStateOf(false) }
     val profiles = rememberMutableStateListOf<Profile>()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("My Profile") }) }
+        topBar = { TopAppBar(title = { Text("My Profile") }) },
     ) {
         LazyColumn(
             modifier = Modifier.padding(paddingValues = it).fillMaxSize().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item{
+            item {
                 Avatar(name = name, size = 88.dp)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text( if(name.isEmpty()) "Your name" else name, style = MaterialTheme.typography.titleLarge)
+                Text(if (name.isEmpty()) "Your name" else name, style = MaterialTheme.typography.titleLarge)
                 Spacer(modifier = Modifier.height(8.dp))
-
             }
             item {
                 ProfileForm(
-                    name = name, onNameChange = { name = it; showSaved = false },
-                    email = email, onEmailChange = { email = it },
-                    phone = phone, onPhoneChange = { phone = it },
-                    about = about, onAboutChange = { about = it },
+                    name = name,
+                    onNameChange = {
+                        name = it
+                        showSaved = false
+                    },
+                    email = email,
+                    onEmailChange = { email = it },
+                    phone = phone,
+                    onPhoneChange = { phone = it },
+                    about = about,
+                    onAboutChange = { about = it },
                     showSaved = showSaved,
                     onSave = {
                         profiles.add(Profile(name, email, phone, about))
-                        name = ""; email = ""; phone = ""; about = ""
+                        name = ""
+                        email = ""
+                        phone = ""
+                        about = ""
                         showSaved = true
-                    }
+                    },
                 )
             }
             item {
                 Text("Saved Profiles (${profiles.size})", style = MaterialTheme.typography.titleMedium)
             }
-            items(profiles) { profile ->                              // <-- this block
+            items(profiles) { profile ->
+                // <-- this block
                 ProfileCard(profile = profile, onDelete = { profiles.remove(profile) })
             }
         }

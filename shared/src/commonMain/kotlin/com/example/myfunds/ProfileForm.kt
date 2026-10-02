@@ -21,12 +21,16 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ProfileForm(
-    name: String, onNameChange: (String) -> Unit,
-    email: String, onEmailChange: (String) -> Unit,
-    phone: String, onPhoneChange: (String) -> Unit,
-    about: String, onAboutChange: (String) -> Unit,
+    name: String,
+    onNameChange: (String) -> Unit,
+    email: String,
+    onEmailChange: (String) -> Unit,
+    phone: String,
+    onPhoneChange: (String) -> Unit,
+    about: String,
+    onAboutChange: (String) -> Unit,
     showSaved: Boolean,
-    onSave: () -> Unit
+    onSave: () -> Unit,
 ) {
     Column {
         OutlinedTextField(
@@ -34,7 +38,7 @@ fun ProfileForm(
             onValueChange = onNameChange,
             label = { Text("Full name (required)") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
@@ -43,7 +47,7 @@ fun ProfileForm(
             label = { Text("Email (required)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
@@ -52,7 +56,7 @@ fun ProfileForm(
             label = { Text("Phone (optional)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
@@ -60,14 +64,16 @@ fun ProfileForm(
             onValueChange = onAboutChange,
             label = { Text("About me") },
             minLines = 3,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(8.dp))
         Button(
             onClick = onSave,
             enabled = name.isNotEmpty() && email.contains("@"),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) { Text("Save Profile") }
-        if (showSaved) { Text("Profile saved!") }
+        if (showSaved) {
+            Text("Profile saved!")
+        }
     }
 }

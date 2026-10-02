@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-
 /**
  * Circular avatar shown in both the profile header and each saved-profile
  * card. Shows a generic person icon while [name] is empty, and switches to
@@ -29,19 +28,31 @@ import androidx.compose.ui.unit.dp
  */
 
 @Composable
-fun Avatar(name: String, size: Dp){
+fun Avatar(
+    name: String,
+    size: Dp,
+) {
     Box(
-        modifier = Modifier.size(size).clip(RoundedCornerShape(50.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ){
-        if(name.isEmpty()){
-            Icon(Icons.Filled.Person, contentDescription = "Default avatar",
-                tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size / 2))
+        modifier =
+            Modifier
+                .size(size)
+                .clip(RoundedCornerShape(50.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (name.isEmpty()) {
+            Icon(
+                Icons.Filled.Person,
+                contentDescription = "Default avatar",
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(size / 2),
+            )
         } else {
-            Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer)
-
+            Text(
+                name.take(1).uppercase(),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
     }
 }

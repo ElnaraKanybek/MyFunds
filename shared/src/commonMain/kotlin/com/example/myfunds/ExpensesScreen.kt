@@ -21,10 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-
 @Composable
 fun ExpensesScreen(modifier: Modifier = Modifier) {
-
     // The "expenses" variable stores all the expenses entered by the user.
     // The use of rememberSavable preserves the list when the screen is rendered especially when the device is rotated.
     var expenses by rememberSaveable { mutableStateOf(listOf<Expense>()) }
@@ -37,25 +35,22 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
 
     // This is the main vertical layout containing both the Add Expense and Recent Expenses sections.
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(8.dp)
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(8.dp),
     ) {
-
         item {
-
             // Card containing the form used to create a new expense.
             Card(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
-
                 Column(
-                    modifier = Modifier.padding(8.dp)
+                    modifier = Modifier.padding(8.dp),
                 ) {
-
                     Text(
                         text = "Add Expense",
-                        style = MaterialTheme.typography.headlineSmall
+                        style = MaterialTheme.typography.headlineSmall,
                     )
 
                     // Stores the expense name entered by the user.
@@ -68,14 +63,13 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                         placeholder = { Text("e.g. Groceries") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-
                         // Displays an error when the user tries to submit an empty expense name.
                         isError = showErrorMessages && !isValidName(name),
                         supportingText = {
                             if (showErrorMessages && !isValidName(name)) {
                                 Text("Expense name cannot be empty.")
                             }
-                        }
+                        },
                     )
 
                     // Stores the expense description entered by the user.
@@ -88,14 +82,13 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                         placeholder = { Text("e.g. Food Expense of the month") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-
                         // Displays an error when the user tries to submit an empty description.
                         isError = showErrorMessages && !isValidDescription(description),
                         supportingText = {
                             if (showErrorMessages && !isValidDescription(description)) {
                                 Text("Expense description cannot be empty.")
                             }
-                        }
+                        },
                     )
 
                     // Stores the expense amount entered by the user as the text.
@@ -108,11 +101,9 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                         placeholder = { Text("e.g. 0.0") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-
                         supportingText = {
                             if (amount.isNotEmpty()) {
-
-                                //Trying to convert the entered text into a Double before creating the expense.
+                                // Trying to convert the entered text into a Double before creating the expense.
                                 val amountValue = amount.toDoubleOrNull()
 
                                 if (amountValue == null) {
@@ -121,7 +112,7 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                                     Text("Amount cannot be negative.")
                                 }
                             }
-                        }
+                        },
                     )
 
                     // Stores the expense category entered by the user.
@@ -134,14 +125,13 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                         placeholder = { Text("e.g. Food") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-
                         // Displays an error when the user tries to submit an empty category.
                         isError = showErrorMessages && !isValidCategory(category),
                         supportingText = {
                             if (showErrorMessages && !isValidCategory(category)) {
                                 Text("Expense category cannot be empty.")
                             }
-                        }
+                        },
                     )
 
                     // Stores the expense date entered by the user.
@@ -154,19 +144,17 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                         placeholder = { Text("e.g. 09/17/2026") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-
                         // Displays an error when the user tries to submit an empty date.
                         isError = showErrorMessages && !isValidDate(date),
                         supportingText = {
                             if (showErrorMessages && !isValidDate(date)) {
                                 Text("Expense date cannot be empty.")
                             }
-                        }
+                        },
                     )
 
                     // Button used by the user to create and save the expense.
                     Button(onClick = {
-
                         // Setting the "showErrorMessage" to true to enable validation messages whenever the user attempts to submit the form.
                         showErrorMessages = true
 
@@ -181,7 +169,6 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                             isValidCategory(category) &&
                             isValidDate(date)
                         ) {
-
                             // Creates a new Expense object using the values entered by the user.
                             val newExpense =
                                 Expense(
@@ -189,13 +176,12 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                                     description,
                                     amountValue,
                                     category,
-                                    date
+                                    date,
                                 )
 
                             // Adds the new expense to the existing list.
                             expenses = expenses + newExpense
                         }
-
                     }) {
                         Text(text = "Add Expense")
                     }
@@ -203,36 +189,34 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
             }
 
             Spacer(
-                modifier = Modifier.height(16.dp)
+                modifier = Modifier.height(16.dp),
             )
         }
 
         item {
-
             // Card containing the list of expenses entered by the user.
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(),
             ) {
-
                 Column(
-                    modifier = Modifier.padding(8.dp)
+                    modifier = Modifier.padding(8.dp),
                 ) {
-
                     Text(
                         text = "Recent Expenses",
-                        style = MaterialTheme.typography.headlineSmall
+                        style = MaterialTheme.typography.headlineSmall,
                     )
 
                     Spacer(
-                        modifier = Modifier.height(8.dp)
+                        modifier = Modifier.height(8.dp),
                     )
 
                     // When the user presses the "Display Expense List" button, the expense list becomes visible.
                     Button(
                         onClick = {
                             showList = true
-                        }
+                        },
                     ) {
                         Text("Display Expense List")
                     }
@@ -241,23 +225,21 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
         }
 
         if (showList) {
-
-            //LazyColumn displays the expenses by creating a list items.
+            // LazyColumn displays the expenses by creating a list items.
             items(expenses) { item ->
 
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
                 ) {
-
                     Column(
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(16.dp),
                     ) {
-
                         Text(
                             text = item.name,
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }

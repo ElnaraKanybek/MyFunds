@@ -21,25 +21,23 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun AppNavigation() {
-
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
     }
 
     when (currentScreen) {
-
         "home" -> {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
-
                 Text(
                     text = "My Funds",
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -48,7 +46,7 @@ fun AppNavigation() {
                     onClick = {
                         currentScreen = "profile"
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Profile")
                 }
@@ -59,7 +57,7 @@ fun AppNavigation() {
                     onClick = {
                         currentScreen = "expenses"
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Expenses")
                 }
@@ -70,7 +68,7 @@ fun AppNavigation() {
                     onClick = {
                         currentScreen = "budget"
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Budget")
                 }
@@ -79,12 +77,12 @@ fun AppNavigation() {
 
         "profile" -> {
             Column(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) {
                 Button(
                     onClick = {
                         currentScreen = "home"
-                    }
+                    },
                 ) {
                     Text("Back")
                 }
@@ -95,12 +93,12 @@ fun AppNavigation() {
 
         "expenses" -> {
             Column(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) {
                 Button(
                     onClick = {
                         currentScreen = "home"
-                    }
+                    },
                 ) {
                     Text("Back")
                 }
@@ -111,12 +109,12 @@ fun AppNavigation() {
 
         "budget" -> {
             Column(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) {
                 Button(
                     onClick = {
                         currentScreen = "home"
-                    }
+                    },
                 ) {
                     Text("Back")
                 }

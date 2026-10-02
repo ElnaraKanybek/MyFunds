@@ -1,4 +1,5 @@
 @file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package com.example.myfunds
 
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,26 +22,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.math.round
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-
 
 // the character I'm using to glue the fields together / split them back apart for screen rotation
 const val FIELD_SEPARATOR = "|"
@@ -61,10 +56,9 @@ data class BudgetEntry(
 // squish a BudgetEntry into one string
 // This is the form that actually gets stored in the saved list, since
 // rememberSaveable can't save a List<BudgetEntry> without a custom Saver.
-fun encodeBudget(entry: BudgetEntry): String {
-    return entry.category + FIELD_SEPARATOR + entry.amount + FIELD_SEPARATOR +
-            entry.createdAt + FIELD_SEPARATOR + entry.updatedAt
-}
+fun encodeBudget(entry: BudgetEntry): String =
+    entry.category + FIELD_SEPARATOR + entry.amount + FIELD_SEPARATOR +
+        entry.createdAt + FIELD_SEPARATOR + entry.updatedAt
 
 // undo encodeBudget split the string back up and rebuild the BudgetEntry
 // Assumes the string always has exactly 4 "|"-separated parts, in this
@@ -80,33 +74,37 @@ fun decodeBudget(encoded: String): BudgetEntry {
 
 // One selectable budgeting strategy: a name for the toggle button, plus a
 // short blurb shown underneath once it's picked.
-data class BudgetingMethod(val displayName: String, val description: String)
-
-val budgetingMethods = listOf(
-    BudgetingMethod("50/30/20", "Roughly 50% of income to needs, 30% to wants, 20% to savings/debt."),
-    BudgetingMethod("Envelope", "Give every category a fixed cash amount and stop spending once it's gone."),
-    BudgetingMethod("Zero-Based", "Every dollar of income is assigned a job until income minus expenses equals zero."),
+data class BudgetingMethod(
+    val displayName: String,
+    val description: String,
 )
+
+val budgetingMethods =
+    listOf(
+        BudgetingMethod("50/30/20", "Roughly 50% of income to needs, 30% to wants, 20% to savings/debt."),
+        BudgetingMethod("Envelope", "Give every category a fixed cash amount and stop spending once it's gone."),
+        BudgetingMethod("Zero-Based", "Every dollar of income is assigned a job until income minus expenses equals zero."),
+    )
 
 // One quick-fill suggestion: tapping its button copies these values into
 // the form fields, but doesn't save anything by itself.
-data class BudgetPreset(val category: String, val amount: Double)
-
-// Common starter categories/amounts shown as quick-fill buttons above the form.
-val suggestedPresets = listOf(
-    BudgetPreset("Rent", 1200.0),
-    BudgetPreset("Groceries", 400.0),
-    BudgetPreset("Transportation", 150.0),
-    BudgetPreset("Savings", 300.0),
+data class BudgetPreset(
+    val category: String,
+    val amount: Double,
 )
 
+// Common starter categories/amounts shown as quick-fill buttons above the form.
+val suggestedPresets =
+    listOf(
+        BudgetPreset("Rent", 1200.0),
+        BudgetPreset("Groceries", 400.0),
+        BudgetPreset("Transportation", 150.0),
+        BudgetPreset("Savings", 300.0),
+    )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
 @Composable
 fun BudgetScreen() {
-
-
-
     // the actual list of budgets, stored as encoded strings. starts empty.
     var budgets by rememberSaveable { mutableStateOf(listOf<String>()) }
 
@@ -135,7 +133,6 @@ fun BudgetScreen() {
     // (currencyFormat removed: formatCurrency() at the bottom of this file
     // does the same job in plain Kotlin)
 
-
     var runningTotal = 0.0
     for (b in budgets) {
         val entry = decodeBudget(b)
@@ -145,23 +142,23 @@ fun BudgetScreen() {
     // Scaffold gives me the top bar for free, and hands me "padding" so my
     // content doesn't get drawn underneath it
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Budget Planner") }) }
+        topBar = { TopAppBar(title = { Text("Budget Planner") }) },
     ) { padding ->
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .padding(16.dp)
-                .fillMaxSize()
+            modifier =
+                Modifier
+                    .padding(padding)
+                    .padding(16.dp)
+                    .fillMaxSize(),
         ) {
-
             /* ================================================================
              * ADD / EDIT CARD - WBS 1.1 (adding) / 1.2 (editing)
              * one card holds the whole form. title and button text both
              * change depending on if I'm adding new or editing existing
              * ==============================================================*/
+
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
-
                     // switches between "Add Budget" / "Edit Budget"
                     Text(
                         text = if (isEditing) "Edit Budget" else "Add Budget",
@@ -205,7 +202,7 @@ fun BudgetScreen() {
 
                     Spacer(Modifier.height(12.dp))
 
-                    /* -------- SUGGESTED BUDGETS - WBS 1.3 -------- */
+                    // -------- SUGGESTED BUDGETS - WBS 1.3 --------
                     // one button per preset, tapping it just copies the
                     // preset into the two fields above, doesn't save
                     // anything on its own
@@ -227,7 +224,7 @@ fun BudgetScreen() {
 
                     Spacer(Modifier.height(12.dp))
 
-                    /* -------- BUDGETING METHOD - WBS 1.4 -------- */
+                    // -------- BUDGETING METHOD - WBS 1.4 --------
                     // one button per method. whichever index matches
                     // selectedMethodIndex gets drawn as a solid button so
                     // it looks "picked", the rest are just outlined
@@ -258,12 +255,10 @@ fun BudgetScreen() {
                     Spacer(Modifier.height(16.dp))
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-
                         // this is the main button basically all my logic
                         // for this screen is inside this one onClick
                         Button(
                             onClick = {
-
                                 // step 1: check the inputs are actually
                                 // valid before I do anything else.
 
@@ -295,7 +290,6 @@ fun BudgetScreen() {
                                 // wasn't sure how to bail out of an onClick
                                 // partway through
                                 if (categoryError == null && amountError == null) {
-
                                     val now: Long = Clock.System.now().toEpochMilliseconds()
 
                                     if (isEditing) {
@@ -307,12 +301,13 @@ fun BudgetScreen() {
                                         // re-encode it and drop it back in
                                         // at the same spot in the list.
                                         val original = decodeBudget(budgets[editingIndex])
-                                        val updatedEntry = BudgetEntry(
-                                            trimmedCategory,
-                                            parsedAmount!!,
-                                            original.createdAt,
-                                            now,
-                                        )
+                                        val updatedEntry =
+                                            BudgetEntry(
+                                                trimmedCategory,
+                                                parsedAmount!!,
+                                                original.createdAt,
+                                                now,
+                                            )
                                         val updated = encodeBudget(updatedEntry)
 
                                         // copy the list into a normal
@@ -351,7 +346,7 @@ fun BudgetScreen() {
                                     editingIndex = -1
                                     categoryError = null
                                     amountError = null
-                                }
+                                },
                             ) {
                                 Text("Cancel")
                             }
@@ -361,8 +356,6 @@ fun BudgetScreen() {
             }
 
             Spacer(Modifier.height(16.dp))
-
-
 
             // "Your budgets" on the left, total on the right
             Row(
@@ -392,19 +385,17 @@ fun BudgetScreen() {
                 // LazyColumn only draws what's actually visible on screen,
 
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-
-
                     itemsIndexed(budgets) { index, encoded ->
                         val item = decodeBudget(encoded)
 
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Row(
-                                modifier = Modifier
-                                    .padding(12.dp)
-                                    .fillMaxWidth(),
+                                modifier =
+                                    Modifier
+                                        .padding(12.dp)
+                                        .fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(item.category, fontWeight = FontWeight.SemiBold)
                                     Text(
@@ -415,11 +406,12 @@ fun BudgetScreen() {
                                     // this one, otherwise "Created..."
                                     val wasEdited = item.createdAt != item.updatedAt
                                     Text(
-                                        text = if (wasEdited) {
-                                            "Updated ${formatDate(item.updatedAt)}"
-                                        } else {
-                                            "Created ${formatDate(item.createdAt)}"
-                                        },
+                                        text =
+                                            if (wasEdited) {
+                                                "Updated ${formatDate(item.updatedAt)}"
+                                            } else {
+                                                "Created ${formatDate(item.createdAt)}"
+                                            },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -468,30 +460,48 @@ fun BudgetScreen() {
     }
 }
 
-
 /* ====================================================================
 * FORMATTING HELPERS (plain Kotlin, so they work on Android/desktop/web)
 * These replace NumberFormat / SimpleDateFormat from the Android version.
 * ==================================================================*/
 
 // 1200.0 -> "$1,200.00"
+
 private fun formatCurrency(amount: Double): String {
     val totalCents = round(amount * 100).toLong()
     val dollars = (totalCents / 100).toString()
     val cents = (totalCents % 100).toString().padStart(2, '0')
-    val grouped = dollars.reversed().chunked(3).joinToString(",").reversed()
+    val grouped =
+        dollars
+            .reversed()
+            .chunked(3)
+            .joinToString(",")
+            .reversed()
     return "\$" + grouped + "." + cents
 }
 
-private val monthNames = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)
+private val monthNames =
+    listOf(
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+    )
 
 // millis -> "Sep 30, 2:15 PM"
 private fun formatDate(millis: Long): String {
-    val dt = Instant.fromEpochMilliseconds(millis)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
+    val dt =
+        Instant
+            .fromEpochMilliseconds(millis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
     val hour12 = if (dt.hour % 12 == 0) 12 else dt.hour % 12
     val amPm = if (dt.hour < 12) "AM" else "PM"
     val minute = dt.minute.toString().padStart(2, '0')
