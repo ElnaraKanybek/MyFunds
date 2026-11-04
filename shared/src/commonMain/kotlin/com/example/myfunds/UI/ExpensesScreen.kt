@@ -1,4 +1,4 @@
-package com.example.myfunds
+package com.example.myfunds.UI
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +20,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.myfunds.Models.Expense
+import com.example.myfunds.Models.isValidAmount
+import com.example.myfunds.Models.isValidCategory
+import com.example.myfunds.Models.isValidDate
+import com.example.myfunds.Models.isValidDescription
+import com.example.myfunds.Models.isValidName
 
 @Composable
 fun ExpensesScreen(modifier: Modifier = Modifier) {

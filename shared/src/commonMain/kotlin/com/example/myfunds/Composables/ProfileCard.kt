@@ -1,4 +1,4 @@
-package com.example.myfunds
+package com.example.myfunds.Composables
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.myfunds.Models.Profile
 
 /**
  * Displays one saved [Profile] as a Material Card inside the Saved Profiles

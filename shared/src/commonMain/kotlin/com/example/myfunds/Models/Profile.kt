@@ -1,4 +1,4 @@
-package com.example.myfunds
+package com.example.myfunds.Models
 
 import kotlinx.serialization.Serializable
 
