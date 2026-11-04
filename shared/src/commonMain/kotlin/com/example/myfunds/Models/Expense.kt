@@ -1,4 +1,4 @@
-package com.example.myfunds
+package com.example.myfunds.Models
 
 /*
  * Represents an expense entered by the user.
