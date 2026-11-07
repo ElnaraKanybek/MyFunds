@@ -10,7 +10,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlanCalculatorTest {
-
     private val today = LocalDate(2026, 11, 5)
 
     // income 2000, fixed 850, savings 200 -> available 1150, flexible 950
@@ -18,14 +17,17 @@ class PlanCalculatorTest {
         income: Double = 2000.0,
         savings: Double = 200.0,
         payday: LocalDate = LocalDate(2026, 11, 15),
-        fixed: List<FixedExpense> = listOf(
+        fixed: List<FixedExpense> =
+            listOf(
             FixedExpense("Rent", 800.0),
             FixedExpense("Phone", 50.0),
         ),
     ) = MonthlyPlan(income, payday, savings, fixed)
 
     private fun assertMoney(expected: Double, actual: Double) =
-        assertEquals(expected, actual, 0.001)
+        assertEquals(
+            expected, actual, 0.001
+        )
 
     @Test
     fun formulasAreCorrect() {
