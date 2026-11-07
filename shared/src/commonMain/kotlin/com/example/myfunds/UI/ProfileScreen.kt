@@ -1,4 +1,4 @@
-package com.example.myfunds
+package com.example.myfunds.UI
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +19,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.myfunds.Composables.Avatar
+import com.example.myfunds.Composables.ProfileCard
+import com.example.myfunds.Composables.ProfileForm
+import com.example.myfunds.Models.Profile
+import com.example.myfunds.Models.rememberMutableStateListOf
 
 /**
  * The single screen of the app and the only stateful composable: it owns
