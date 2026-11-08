@@ -1,3 +1,4 @@
+
 package com.example.myfunds.Navigation
 
 import androidx.compose.foundation.background
@@ -23,7 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+
 import com.example.myfunds.UI.BudgetScreen
+import com.example.myfunds.UI.BudgetingGuideScreen
 import com.example.myfunds.UI.ExpensesScreen
 import com.example.myfunds.UI.ProfileScreen
 
@@ -72,9 +75,14 @@ fun AppNavigation() {
                         )
 
                         // Decorative blue circle
+
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
+                                .padding(
+                                    end = 20.dp,
+                                    bottom = 100.dp
+                                )
                                 .padding(end = 20.dp, bottom = 100.dp)
                                 .height(120.dp)
                                 .fillMaxWidth(0.35f)
@@ -100,7 +108,9 @@ fun AppNavigation() {
                                 color = MyFundsColors.TextPrimary
                             )
 
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(
+                                modifier = Modifier.height(8.dp)
+                            )
 
                             Text(
                                 text = "Check what you can safely spend today.",
@@ -108,7 +118,9 @@ fun AppNavigation() {
                                 color = MyFundsColors.TextSecondary
                             )
 
-                            Spacer(modifier = Modifier.height(40.dp))
+                            Spacer(
+                                modifier = Modifier.height(40.dp)
+                            )
 
                             // PROFILE BUTTON - TEAL
 
@@ -133,7 +145,9 @@ fun AppNavigation() {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
 
                             // EXPENSES BUTTON - LAVENDER
 
@@ -158,7 +172,9 @@ fun AppNavigation() {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
 
                             // BUDGET BUTTON - PERIWINKLE
 
@@ -179,6 +195,33 @@ fun AppNavigation() {
                             ) {
                                 Text(
                                     text = "Budget",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
+
+                            // BUDGETING GUIDE BUTTON - SOFT MINT
+
+                            Button(
+                                onClick = {
+                                    currentScreen = "guide"
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+
+                                shape = MaterialTheme.shapes.large,
+
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.TealLight,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Budgeting Guide",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -252,6 +295,29 @@ fun AppNavigation() {
                         }
 
                         BudgetScreen()
+                    }
+                }
+
+                // ==================================
+                // BUDGETING GUIDE SCREEN
+                // ==================================
+
+                "guide" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        BudgetingGuideScreen()
                     }
                 }
             }
