@@ -61,6 +61,19 @@ fun AppNavigation() {
                             .background(MyFundsColors.Background)
                     ) {
 
+                        // Decorative lavender circle
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(start = 16.dp, top = 35.dp)
+                                .height(100.dp)
+                                .fillMaxWidth(0.3f)
+                                .background(
+                                    MyFundsColors.LavenderLight,
+                                    CircleShape
+                                )
+                        )
+
                         // Decorative blue circle
 
                         Box(
@@ -70,6 +83,7 @@ fun AppNavigation() {
                                     end = 20.dp,
                                     bottom = 100.dp
                                 )
+                                .padding(end = 20.dp, bottom = 100.dp)
                                 .height(120.dp)
                                 .fillMaxWidth(0.35f)
                                 .background(
