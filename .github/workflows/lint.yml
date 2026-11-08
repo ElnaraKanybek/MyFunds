@@ -11,6 +11,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Generate Supabase secrets source
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def kotlin_string(value):
+              return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$") + '"'
+
+          url = os.environ.get("SUPABASE_URL", "")
+          key = os.environ.get("SUPABASE_KEY", "")
+          if not url or not key:
+              raise SystemExit("Set SUPABASE_URL and SUPABASE_KEY in repository Actions secrets")
+
+          path = Path("shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(
+              "package com.example.myfunds.Data\n\n"
+              "object Secrets {\n"
+              f"    const val SUPABASE_URL = {kotlin_string(url)}\n"
+              f"    const val SUPABASE_KEY = {kotlin_string(key)}\n"
+              "}\n"
+          )
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
