@@ -1,6 +1,7 @@
 package com.example.myfunds.Repositories
 
 import com.example.myfunds.Models.MonthlyPlan
+import com.example.myfunds.Supabase.SupabasePlanRepository
 
 /**
  * Where the user's plan is stored. Screens only know this interface,
@@ -21,5 +22,5 @@ class InMemoryPlanRepository : PlanRepository {
 
 /** Single shared instance for now. Swap the implementation here when Supabase is ready. */
 object PlanRepositoryProvider {
-    val repository: PlanRepository = InMemoryPlanRepository()
+    val repository: PlanRepository = SupabasePlanRepository()
 }

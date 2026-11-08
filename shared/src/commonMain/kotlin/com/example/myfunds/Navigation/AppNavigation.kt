@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +32,7 @@ import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
 import com.example.myfunds.UI.ExpensesScreen
 import com.example.myfunds.UI.ProfileScreen
-
+import com.example.myfunds.UI.MonthlySetupScreen
 import com.example.myfunds.theme.MyFundsTheme
 import com.example.myfunds.theme.MyFundsColors
 
@@ -43,7 +46,7 @@ fun AppNavigation() {
     MyFundsTheme {
 
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
             color = MyFundsColors.Background
         ) {
 
@@ -95,6 +98,7 @@ fun AppNavigation() {
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
                                 .padding(32.dp),
 
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -199,6 +203,25 @@ fun AppNavigation() {
                                 )
                             }
 
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Button(
+                                onClick = { currentScreen = "setup" },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+                                shape = MaterialTheme.shapes.large,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.Teal,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Monthly Setup",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
                             Spacer(
                                 modifier = Modifier.height(16.dp)
                             )
@@ -296,6 +319,10 @@ fun AppNavigation() {
 
                         BudgetScreen()
                     }
+                }
+
+                "setup" -> {
+                    MonthlySetupScreen(onBack = { currentScreen = "home" })
                 }
 
                 // ==================================

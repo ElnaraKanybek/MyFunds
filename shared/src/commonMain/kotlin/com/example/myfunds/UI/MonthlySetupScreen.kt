@@ -77,7 +77,16 @@ fun MonthlySetupScreen(
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
     ) {
-        TextButton(onClick = onBack) { Text("Back") }
+        Button(
+            onClick = onBack,
+            modifier = Modifier.padding(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MyFundsColors.Teal,
+                contentColor = MyFundsColors.TextPrimary
+            )
+        ) {
+            Text("Back")
+        }
 
         Text(
             "Monthly Setup",
