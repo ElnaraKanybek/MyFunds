@@ -9,6 +9,9 @@ import kotlinx.serialization.json.put
 object AuthRepository {
     private val auth get() = SupabaseProvider.client.auth
 
+    /** Waits until a saved session (if any) has been loaded from storage. */
+    suspend fun awaitReady() = auth.awaitInitialization()
+
     suspend fun register(name: String, email: String, password: String) {
         auth.signUpWith(Email) {
             this.email = email
