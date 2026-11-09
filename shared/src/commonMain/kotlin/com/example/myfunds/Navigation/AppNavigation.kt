@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 
 import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
-import com.example.myfunds.UI.ExpensesScreen
 import com.example.myfunds.UI.ProfileScreen
 import com.example.myfunds.UI.MonthlySetupScreen
 import com.example.myfunds.theme.MyFundsTheme
@@ -279,29 +278,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         }
 
                         ProfileScreen()
-                    }
-                }
-
-                // ==================================
-                // EXPENSES SCREEN
-                // ==================================
-
-                "expenses" -> {
-
-                    Column(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-
-                        Button(
-                            onClick = {
-                                currentScreen = "home"
-                            },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text("Back")
-                        }
-
-                        ExpensesScreen()
                     }
                 }
 
