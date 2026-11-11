@@ -33,6 +33,7 @@ import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
 import com.example.myfunds.UI.ProfileScreen
 import com.example.myfunds.UI.MonthlySetupScreen
+import com.example.myfunds.UI.CanIAffordItScreen
 import com.example.myfunds.theme.MyFundsTheme
 import com.example.myfunds.theme.MyFundsColors
 
@@ -46,7 +47,9 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
     MyFundsTheme {
 
         Surface(
-            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
             color = MyFundsColors.Background
         ) {
 
@@ -78,14 +81,9 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         )
 
                         // Decorative blue circle
-
                         Box(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(
-                                    end = 20.dp,
-                                    bottom = 100.dp
-                                )
                                 .padding(end = 20.dp, bottom = 100.dp)
                                 .height(120.dp)
                                 .fillMaxWidth(0.35f)
@@ -127,7 +125,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             )
 
                             // PROFILE BUTTON - TEAL
-
                             Button(
                                 onClick = {
                                     currentScreen = "profile"
@@ -153,35 +150,11 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // EXPENSES BUTTON - LAVENDER
-
-                            Button(
-                                onClick = {
-                                    currentScreen = "expenses"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Lavender,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Expenses",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
                             Spacer(
                                 modifier = Modifier.height(16.dp)
                             )
 
                             // BUDGET BUTTON - PERIWINKLE
-
                             Button(
                                 onClick = {
                                     currentScreen = "budget"
@@ -205,8 +178,11 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                             Spacer(modifier = Modifier.height(16.dp))
 
+                            // MONTHLY SETUP BUTTON
                             Button(
-                                onClick = { currentScreen = "setup" },
+                                onClick = {
+                                    currentScreen = "setup"
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(58.dp),
@@ -227,7 +203,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             )
 
                             // BUDGETING GUIDE BUTTON - SOFT MINT
-
                             Button(
                                 onClick = {
                                     currentScreen = "guide"
@@ -249,8 +224,37 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
 
+                            // CAN I AFFORD IT? BUTTON
+                            Button(
+                                onClick = {
+                                    currentScreen = "purchaseChecker"
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+
+                                shape = MaterialTheme.shapes.large,
+
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.Lavender,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Can I Afford It?",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
+
+                            // SIGN OUT BUTTON
                             TextButton(onClick = onSignOut) {
                                 Text("Sign out")
                             }
@@ -304,8 +308,16 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                     }
                 }
 
+                // ==================================
+                // MONTHLY SETUP SCREEN
+                // ==================================
+
                 "setup" -> {
-                    MonthlySetupScreen(onBack = { currentScreen = "home" })
+                    MonthlySetupScreen(
+                        onBack = {
+                            currentScreen = "home"
+                        }
+                    )
                 }
 
                 // ==================================
@@ -328,6 +340,36 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         }
 
                         BudgetingGuideScreen()
+                    }
+                }
+
+                // ==================================
+                // CAN I AFFORD IT? SCREEN
+                // ==================================
+
+                "purchaseChecker" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        CanIAffordItScreen(
+                            onAskAIAdvisor = { result ->
+
+                                // AI Purchase Checker navigation
+                                // will be connected when that screen is implemented.
+
+                            }
+                        )
                     }
                 }
             }
