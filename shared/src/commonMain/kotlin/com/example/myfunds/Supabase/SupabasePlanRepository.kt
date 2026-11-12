@@ -1,19 +1,23 @@
 package com.example.myfunds.Supabase
 
 import com.example.myfunds.Models.FixedExpense
-import com.example.myfunds.Repositories.PlanRepository
 import com.example.myfunds.Models.MonthlyPlan
+import com.example.myfunds.Repositories.PlanRepository
 import io.github.jan.supabase.postgrest.from
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+// No default values on the nullable fields on purpose: they are always sent,
+// so clearing an estimate really sets the column back to null.
 @Serializable
 private data class PlanRow(
     @SerialName("user_id") val userId: String,
     val income: Double,
     val payday: String,
     @SerialName("savings_goal") val savingsGoal: Double,
+    @SerialName("groceries_estimate") val groceriesEstimate: Double?,
+    @SerialName("entertainment_estimate") val entertainmentEstimate: Double?,
 )
 
 @Serializable
@@ -44,6 +48,8 @@ class SupabasePlanRepository : PlanRepository {
             payday = LocalDate.parse(plan.payday),
             savingsGoal = plan.savingsGoal,
             fixedExpenses = expenses.map { FixedExpense(it.name, it.amount) },
+            groceriesEstimate = plan.groceriesEstimate,
+            entertainmentEstimate = plan.entertainmentEstimate,
         )
     }
 
@@ -53,7 +59,14 @@ class SupabasePlanRepository : PlanRepository {
 
         // One plan per user: upsert on the primary key (user_id), so no duplicates.
         db.from("monthly_plans").upsert(
-            PlanRow(userId, plan.income, plan.payday.toString(), plan.savingsGoal)
+            PlanRow(
+                userId = userId,
+                income = plan.income,
+                payday = plan.payday.toString(),
+                savingsGoal = plan.savingsGoal,
+                groceriesEstimate = plan.groceriesEstimate,
+                entertainmentEstimate = plan.entertainmentEstimate,
+            )
         )
 
         // Replace the fixed expenses so editing never double-counts.

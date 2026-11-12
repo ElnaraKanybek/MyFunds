@@ -153,29 +153,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // EXPENSES BUTTON - LAVENDER
-
-                            Button(
-                                onClick = {
-                                    currentScreen = "expenses"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Lavender,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Expenses",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
                             Spacer(
                                 modifier = Modifier.height(16.dp)
                             )

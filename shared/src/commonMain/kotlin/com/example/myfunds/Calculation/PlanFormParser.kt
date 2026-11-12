@@ -1,6 +1,5 @@
 package com.example.myfunds.Calculation
 
-
 import com.example.myfunds.Models.FixedExpense
 import com.example.myfunds.Models.MonthlyPlan
 import kotlinx.datetime.LocalDate
@@ -24,11 +23,21 @@ object PlanFormParser {
             null
         }
 
+    /** Blank = not provided (null). Anything else must be a valid number. */
+    private fun parseOptional(text: String, label: String, errors: MutableList<String>): Double? {
+        if (text.isBlank()) return null
+        val value = parseAmount(text)
+        if (value == null) errors += "$label estimate must be a valid number."
+        return value
+    }
+
     fun parse(
         income: String,
         payday: String,
         savings: String,
         rows: List<ExpenseRow>,
+        groceries: String = "",
+        entertainment: String = "",
     ): PlanFormResult {
         val errors = mutableListOf<String>()
 
@@ -39,7 +48,7 @@ object PlanFormParser {
         if (savingsValue == null) errors += "Savings goal must be a valid number."
 
         val paydayValue = parseDate(payday)
-        if (paydayValue == null) errors += "Payday must be a valid date (YYYY-MM-DD)."
+        if (paydayValue == null) errors += "Choose your next payday."
 
         // Fully blank rows are ignored.
         val expenses = mutableListOf<FixedExpense>()
@@ -53,9 +62,19 @@ object PlanFormParser {
                 }
             }
 
+        val groceriesValue = parseOptional(groceries, "Groceries", errors)
+        val entertainmentValue = parseOptional(entertainment, "Entertainment", errors)
+
         if (errors.isNotEmpty()) return PlanFormResult(null, errors)
 
-        val plan = MonthlyPlan(incomeValue!!, paydayValue!!, savingsValue!!, expenses)
+        val plan = MonthlyPlan(
+            income = incomeValue!!,
+            payday = paydayValue!!,
+            savingsGoal = savingsValue!!,
+            fixedExpenses = expenses,
+            groceriesEstimate = groceriesValue,
+            entertainmentEstimate = entertainmentValue,
+        )
         val validationErrors = PlanCalculator.validate(plan)
         return if (validationErrors.isEmpty()) PlanFormResult(plan, emptyList())
         else PlanFormResult(null, validationErrors)

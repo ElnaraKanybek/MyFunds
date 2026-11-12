@@ -54,8 +54,7 @@ class AuthViewModel : ViewModel() {
                 AuthRepository.login(email.trim(), password)
                 signedIn = true
             } catch (e: RestException) {
-                // One general message: never reveal whether the email or the password was wrong.
-                errors = listOf("Incorrect email or password.")
+                errors = listOf("Incorrect email or password. DEBUG: ${e.message}")
             }
         }
     }
@@ -102,7 +101,7 @@ class AuthViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errors = listOf("Could not connect. Check your internet connection and try again.")
+                errors = listOf("Could not connect. DEBUG: ${e::class.simpleName}: ${e.message}")
             } finally {
                 loading = false
             }

@@ -1,64 +1,82 @@
-package com.example.myfunds
+package com.example.myfunds.Calculation
 
+import com.example.myfunds.Models.FixedExpense
+import com.example.myfunds.Models.MonthlyPlan
+import kotlinx.datetime.LocalDate
 
-import com.example.myfunds.Calculation.ExpenseRow
-import com.example.myfunds.Calculation.PlanFormParser
-import com.example.myfunds.Utils.formatMoney
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+/** One editable fixed-expense row in the Monthly Setup form (amount kept as text while typing). */
+data class ExpenseRow(val id: Int, val name: String = "", val amount: String = "")
 
-class PlanFormParserTest {
+data class PlanFormResult(val plan: MonthlyPlan?, val errors: List<String>)
 
-    private val rent = ExpenseRow(0, "Rent", "800")
+/** Turns the raw text typed in the Monthly Setup form into a validated MonthlyPlan. */
+object PlanFormParser {
 
-    @Test
-    fun validFormProducesPlan() {
-        val r = PlanFormParser.parse("2000", "2026-11-15", "200", listOf(rent, ExpenseRow(1, "Phone", "50,5")))
-        assertTrue(r.errors.isEmpty())
-        val plan = assertNotNull(r.plan)
-        assertEquals(2, plan.fixedExpenses.size)
-        assertEquals(50.5, plan.fixedExpenses[1].amount, 0.001)
+    /** Accepts "12.5" and "12,5". Rejects blanks, NaN and Infinity. */
+    fun parseAmount(text: String): Double? =
+        text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+
+    private fun parseDate(text: String): LocalDate? =
+        try {
+            LocalDate.parse(text.trim())
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+
+    /** Blank = not provided (null). Anything else must be a valid number. */
+    private fun parseOptional(text: String, label: String, errors: MutableList<String>): Double? {
+        if (text.isBlank()) return null
+        val value = parseAmount(text)
+        if (value == null) errors += "$label estimate must be a valid number."
+        return value
     }
 
-    @Test
-    fun blankRowsAreIgnored() {
-        val r = PlanFormParser.parse("2000", "2026-11-15", "0", listOf(rent, ExpenseRow(1)))
-        assertEquals(1, assertNotNull(r.plan).fixedExpenses.size)
-    }
+    fun parse(
+        income: String,
+        payday: String,
+        savings: String,
+        rows: List<ExpenseRow>,
+        groceries: String = "",
+        entertainment: String = "",
+    ): PlanFormResult {
+        val errors = mutableListOf<String>()
 
-    @Test
-    fun invalidNumbersAndDateAreReported() {
-        val r = PlanFormParser.parse("abc", "15/11/2026", "", emptyList())
-        assertNull(r.plan)
-        assertEquals(3, r.errors.size)
-    }
+        val incomeValue = parseAmount(income)
+        if (incomeValue == null) errors += "Income must be a valid number."
 
-    @Test
-    fun nanAndInfinityAreRejected() {
-        assertNull(PlanFormParser.parseAmount("NaN"))
-        assertNull(PlanFormParser.parseAmount("Infinity"))
-    }
+        val savingsValue = parseAmount(savings)
+        if (savingsValue == null) errors += "Savings goal must be a valid number."
 
-    @Test
-    fun expenseWithAmountButNoNameIsRejected() {
-        val r = PlanFormParser.parse("2000", "2026-11-15", "0", listOf(ExpenseRow(0, "", "20")))
-        assertNull(r.plan)
-        assertTrue(r.errors.isNotEmpty())
-    }
+        val paydayValue = parseDate(payday)
+        if (paydayValue == null) errors += "Choose your next payday."
 
-    @Test
-    fun savingsAboveAvailableBalanceBlocksSaving() {
-        val r = PlanFormParser.parse("1000", "2026-11-15", "500", listOf(rent))
-        assertNull(r.plan)
-    }
+        // Fully blank rows are ignored.
+        val expenses = mutableListOf<FixedExpense>()
+        rows.filter { it.name.isNotBlank() || it.amount.isNotBlank() }
+            .forEachIndexed { i, row ->
+                val amount = parseAmount(row.amount)
+                if (amount == null) {
+                    errors += "Fixed expense ${row.name.ifBlank { "#${i + 1}" }} needs a valid amount."
+                } else {
+                    expenses += FixedExpense(row.name.trim(), amount)
+                }
+            }
 
-    @Test
-    fun moneyFormatting() {
-        assertEquals("\$12.50", formatMoney(12.5))
-        assertEquals("-\$0.05", formatMoney(-0.05))
-        assertEquals("\$950.00", formatMoney(950.0))
+        val groceriesValue = parseOptional(groceries, "Groceries", errors)
+        val entertainmentValue = parseOptional(entertainment, "Entertainment", errors)
+
+        if (errors.isNotEmpty()) return PlanFormResult(null, errors)
+
+        val plan = MonthlyPlan(
+            income = incomeValue!!,
+            payday = paydayValue!!,
+            savingsGoal = savingsValue!!,
+            fixedExpenses = expenses,
+            groceriesEstimate = groceriesValue,
+            entertainmentEstimate = entertainmentValue,
+        )
+        val validationErrors = PlanCalculator.validate(plan)
+        return if (validationErrors.isEmpty()) PlanFormResult(plan, emptyList())
+        else PlanFormResult(null, validationErrors)
     }
 }

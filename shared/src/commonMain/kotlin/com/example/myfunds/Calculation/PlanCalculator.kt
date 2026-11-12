@@ -65,6 +65,8 @@ object PlanCalculator {
 
         if (plan.income < 0) errors += "Income cannot be negative."
         if (plan.savingsGoal < 0) errors += "Savings goal cannot be negative."
+        plan.groceriesEstimate?.let { if (it < 0) errors += "Groceries estimate cannot be negative." }
+        plan.entertainmentEstimate?.let { if (it < 0) errors += "Entertainment estimate cannot be negative." }
 
         plan.fixedExpenses.forEachIndexed { i, e ->
             if (e.name.isBlank()) errors += "Fixed expense #${i + 1} needs a name."

@@ -1,4 +1,4 @@
-package com.example.myfunds.UI
+package com.example.myfunds.ViewModels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,17 +7,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfunds.Calculation.ExpenseRow
 import com.example.myfunds.Calculation.PlanFormParser
-import com.example.myfunds.Repositories.PlanRepository
 import com.example.myfunds.Models.MonthlyPlan
+import com.example.myfunds.Repositories.PlanRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel() {
 
     var income by mutableStateOf("")
         private set
+    /** ISO date text such as "2026-11-15", or "" when not chosen yet. */
     var payday by mutableStateOf("")
         private set
     var savings by mutableStateOf("")
+        private set
+    var groceries by mutableStateOf("")
+        private set
+    var entertainment by mutableStateOf("")
         private set
     var rows by mutableStateOf(listOf<ExpenseRow>())
         private set
@@ -31,9 +37,14 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
     /** Loads the saved plan into the form (also used by Discard). */
     fun load() {
         viewModelScope.launch {
-            val plan = repository.getPlan()
-            fill(plan)
-            errors = emptyList()
+            try {
+                fill(repository.getPlan())
+                errors = emptyList()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errors = listOf("Could not load your plan: ${e.message ?: "unknown error"}")
+            }
             saved = false
         }
     }
@@ -42,6 +53,8 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
         income = plan?.income?.let(::text) ?: ""
         payday = plan?.payday?.toString() ?: ""
         savings = plan?.savingsGoal?.let(::text) ?: ""
+        groceries = plan?.groceriesEstimate?.let(::text) ?: ""
+        entertainment = plan?.entertainmentEstimate?.let(::text) ?: ""
         rows = plan?.fixedExpenses?.map { ExpenseRow(nextId++, it.name, text(it.amount)) } ?: emptyList()
     }
 
@@ -53,6 +66,8 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
     fun onIncomeChange(value: String) { income = value; edited() }
     fun onPaydayChange(value: String) { payday = value; edited() }
     fun onSavingsChange(value: String) { savings = value; edited() }
+    fun onGroceriesChange(value: String) { groceries = value; edited() }
+    fun onEntertainmentChange(value: String) { entertainment = value; edited() }
 
     fun addExpense() { rows = rows + ExpenseRow(nextId++); edited() }
     fun removeExpense(id: Int) { rows = rows.filterNot { it.id == id }; edited() }
@@ -64,12 +79,19 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
     }
 
     fun save() {
-        val result = PlanFormParser.parse(income, payday, savings, rows)
+        val result = PlanFormParser.parse(income, payday, savings, rows, groceries, entertainment)
         errors = result.errors
         val plan = result.plan ?: run { saved = false; return }
         viewModelScope.launch {
-            repository.savePlan(plan)
-            saved = true
+            try {
+                repository.savePlan(plan)
+                saved = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errors = listOf("Could not save your plan: ${e.message ?: "unknown error"}")
+                saved = false
+            }
         }
     }
 
