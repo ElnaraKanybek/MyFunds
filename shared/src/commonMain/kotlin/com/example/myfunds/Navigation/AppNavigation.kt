@@ -226,11 +226,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            TextButton(onClick = onSignOut) {
-                                Text("Sign out")
-                            }
                         }
                     }
                 }
@@ -254,7 +249,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             Text("Back")
                         }
 
-                        ProfileScreen()
+                        ProfileScreen(onSignOut = onSignOut)
                     }
                 }
 

@@ -20,10 +20,6 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
         private set
     var savings by mutableStateOf("")
         private set
-    var groceries by mutableStateOf("")
-        private set
-    var entertainment by mutableStateOf("")
-        private set
     var errors by mutableStateOf(listOf<String>())
         private set
     var saved by mutableStateOf(false)
@@ -48,8 +44,6 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
         income = plan?.income?.let(::text) ?: ""
         payday = plan?.payday?.toString() ?: ""
         savings = plan?.savingsGoal?.let(::text) ?: ""
-        groceries = plan?.groceriesEstimate?.let(::text) ?: ""
-        entertainment = plan?.entertainmentEstimate?.let(::text) ?: ""
     }
 
     private fun text(value: Double) =
@@ -60,11 +54,9 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
     fun onIncomeChange(value: String) { income = value; edited() }
     fun onPaydayChange(value: String) { payday = value; edited() }
     fun onSavingsChange(value: String) { savings = value; edited() }
-    fun onGroceriesChange(value: String) { groceries = value; edited() }
-    fun onEntertainmentChange(value: String) { entertainment = value; edited() }
 
     fun save() {
-        val result = PlanFormParser.parse(income, payday, savings, groceries, entertainment)
+        val result = PlanFormParser.parse(income, payday, savings)
         errors = result.errors
         val plan = result.plan ?: run { saved = false; return }
         viewModelScope.launch {

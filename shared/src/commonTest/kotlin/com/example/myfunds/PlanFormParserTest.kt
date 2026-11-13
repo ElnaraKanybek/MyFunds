@@ -2,6 +2,7 @@ package com.example.myfunds
 
 import com.example.myfunds.Calculation.PlanFormParser
 import com.example.myfunds.Utils.formatMoney
+import com.example.myfunds.Utils.formatMoneyCompact
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -40,6 +41,13 @@ class PlanFormParserTest {
     @Test
     fun negativeIncomeBlocksSaving() {
         assertNull(PlanFormParser.parse("-5", "2026-11-15", "0").plan)
+    }
+
+    @Test
+    fun compactMoneyDropsZeroCents() {
+        assertEquals("\$311", formatMoneyCompact(311.0))
+        assertEquals("\$311.50", formatMoneyCompact(311.5))
+        assertEquals("-\$50", formatMoneyCompact(-50.0))
     }
 
     @Test

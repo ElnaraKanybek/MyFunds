@@ -7,16 +7,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// No default values on the nullable fields on purpose: they are always sent,
-// so clearing an estimate really sets the column back to null.
 @Serializable
 private data class PlanRow(
     @SerialName("user_id") val userId: String,
     val income: Double,
     val payday: String,
     @SerialName("savings_goal") val savingsGoal: Double,
-    @SerialName("groceries_estimate") val groceriesEstimate: Double?,
-    @SerialName("entertainment_estimate") val entertainmentEstimate: Double?,
 )
 
 /** Stores the signed-in user's plan in Supabase. Row Level Security limits every query to that user. */
@@ -35,8 +31,6 @@ class SupabasePlanRepository : PlanRepository {
             income = plan.income,
             payday = LocalDate.parse(plan.payday),
             savingsGoal = plan.savingsGoal,
-            groceriesEstimate = plan.groceriesEstimate,
-            entertainmentEstimate = plan.entertainmentEstimate,
         )
     }
 
@@ -51,8 +45,6 @@ class SupabasePlanRepository : PlanRepository {
                 income = plan.income,
                 payday = plan.payday.toString(),
                 savingsGoal = plan.savingsGoal,
-                groceriesEstimate = plan.groceriesEstimate,
-                entertainmentEstimate = plan.entertainmentEstimate,
             )
         )
     }

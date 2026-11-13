@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Button
@@ -178,20 +177,6 @@ fun MonthlySetupScreen(
                     color = if (savingsTooHigh) MyFundsColors.Error else MyFundsColors.TextSecondary,
                     modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                 )
-            }
-
-            // ---- Flexible estimates (optional) ----
-            SetupCard(Icons.Default.AutoAwesome, "Flexible estimates", suffix = " (optional)") {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Groceries")
-                        MoneyField(viewModel.groceries, viewModel::onGroceriesChange)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        FieldLabel("Entertainment")
-                        MoneyField(viewModel.entertainment, viewModel::onEntertainmentChange)
-                    }
-                }
             }
         }
 

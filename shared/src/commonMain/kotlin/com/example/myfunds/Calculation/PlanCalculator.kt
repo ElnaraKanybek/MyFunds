@@ -58,8 +58,6 @@ object PlanCalculator {
 
         if (plan.income < 0) errors += "Income cannot be negative."
         if (plan.savingsGoal < 0) errors += "Savings goal cannot be negative."
-        plan.groceriesEstimate?.let { if (it < 0) errors += "Groceries estimate cannot be negative." }
-        plan.entertainmentEstimate?.let { if (it < 0) errors += "Entertainment estimate cannot be negative." }
 
         if (errors.isEmpty() && plan.savingsGoal > plan.income + EPSILON) {
             errors += "Savings goal cannot exceed your income."
