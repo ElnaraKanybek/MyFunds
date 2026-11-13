@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,12 +26,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,14 +44,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Calculation.PlanFormParser
-import com.example.myfunds.Models.FixedExpense
 import com.example.myfunds.Models.MonthlyPlan
 import com.example.myfunds.Repositories.PlanRepositoryProvider
 import com.example.myfunds.Utils.formatMoneyCompact
@@ -84,7 +78,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 
-private val FixedColor = Color(0xFF7685B0)
 private val SavingsColor = Color(0xFF9B7AA8)
 private const val MILLIS_PER_DAY = 86_400_000L
 private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -106,12 +99,9 @@ fun MonthlySetupScreen(
         income = PlanFormParser.parseAmount(viewModel.income) ?: 0.0,
         payday = today,
         savingsGoal = PlanFormParser.parseAmount(viewModel.savings) ?: 0.0,
-        fixedExpenses = viewModel.rows.map {
-            FixedExpense(it.name, PlanFormParser.parseAmount(it.amount) ?: 0.0)
-        },
     )
     val summary = PlanCalculator.summarize(previewPlan, recordedSpending = 0.0, today = today)
-    val savingsTooHigh = previewPlan.savingsGoal > summary.availableBalance + 0.005
+    val savingsTooHigh = summary.isOverCommitted
 
     Column(Modifier.fillMaxSize().background(MyFundsColors.White)) {
         TopBar(onBack)
@@ -126,7 +116,6 @@ fun MonthlySetupScreen(
             // ---- Summary ----
             SummaryCard(
                 flexible = summary.flexibleSpending,
-                fixed = summary.fixedExpensesTotal,
                 savings = previewPlan.savingsGoal,
             )
             Text(
@@ -142,7 +131,7 @@ fun MonthlySetupScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "Your fixed expenses and savings are higher than your income.",
+                        "Your savings goal is higher than your income.",
                         modifier = Modifier.padding(14.dp),
                         color = MyFundsColors.TextPrimary,
                     )
@@ -179,68 +168,12 @@ fun MonthlySetupScreen(
                 }
             }
 
-            // ---- Fixed expenses ----
-            SetupCard(Icons.Default.Receipt, "Fixed expenses") {
-                viewModel.rows.forEachIndexed { index, row ->
-                    key(row.id) {
-                        if (index > 0) HorizontalDivider(color = MyFundsColors.Divider)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SlimField(
-                                value = row.name,
-                                onValueChange = { viewModel.onExpenseNameChange(row.id, it) },
-                                placeholder = "Expense name",
-                                modifier = Modifier.weight(1f),
-                            )
-                            SlimField(
-                                value = row.amount,
-                                onValueChange = { viewModel.onExpenseAmountChange(row.id, it) },
-                                placeholder = "0",
-                                prefix = "\$",
-                                bold = true,
-                                keyboardType = KeyboardType.Decimal,
-                                modifier = Modifier.width(112.dp),
-                            )
-                            IconButton(onClick = { viewModel.removeExpense(row.id) }) {
-                                Icon(
-                                    Icons.Default.DeleteOutline,
-                                    contentDescription = "Delete expense",
-                                    tint = MyFundsColors.TextDisabled,
-                                )
-                            }
-                        }
-                    }
-                }
-                TextButton(onClick = viewModel::addExpense) {
-                    Box(
-                        modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(MyFundsColors.TealLight),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Default.Add, contentDescription = null, tint = MyFundsColors.TextPrimary, modifier = Modifier.size(18.dp)) }
-                    Spacer(Modifier.width(10.dp))
-                    Text("Add fixed expense", fontWeight = FontWeight.Bold, color = MyFundsColors.TealDark)
-                }
-                Surface(
-                    color = MyFundsColors.SuccessBackground,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                ) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Total fixed expenses", fontWeight = FontWeight.Bold, color = MyFundsColors.TextPrimary, modifier = Modifier.weight(1f))
-                        Text(
-                            formatMoneyCompact(summary.fixedExpensesTotal),
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MyFundsColors.Success,
-                        )
-                    }
-                }
-            }
-
             // ---- Savings goal ----
             SetupCard(Icons.Default.Savings, "Savings goal") {
                 FieldLabel("Monthly savings amount")
                 MoneyField(viewModel.savings, viewModel::onSavingsChange, isError = savingsTooHigh)
                 Text(
-                    "Cannot exceed income minus fixed expenses",
+                    "Cannot exceed your monthly income",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (savingsTooHigh) MyFundsColors.Error else MyFundsColors.TextSecondary,
                     modifier = Modifier.padding(start = 4.dp, top = 8.dp),
@@ -360,7 +293,7 @@ private fun TopBar(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SummaryCard(flexible: Double, fixed: Double, savings: Double) {
+private fun SummaryCard(flexible: Double, savings: Double) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -381,10 +314,9 @@ private fun SummaryCard(flexible: Double, fixed: Double, savings: Double) {
                 color = MyFundsColors.TextPrimary,
             )
             Spacer(Modifier.height(14.dp))
-            SegmentBar(fixed, savings, flexible)
+            SegmentBar(savings, flexible)
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LegendItem(FixedColor, "Fixed", fixed)
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 LegendItem(SavingsColor, "Savings", savings)
                 LegendItem(MyFundsColors.Teal, "Flexible", flexible)
             }
@@ -393,9 +325,8 @@ private fun SummaryCard(flexible: Double, fixed: Double, savings: Double) {
 }
 
 @Composable
-private fun SegmentBar(fixed: Double, savings: Double, flexible: Double) {
+private fun SegmentBar(savings: Double, flexible: Double) {
     val segments = listOf(
-        FixedColor to fixed.coerceAtLeast(0.0),
         SavingsColor to savings.coerceAtLeast(0.0),
         MyFundsColors.Teal to flexible.coerceAtLeast(0.0),
     ).filter { it.second > 0.0 }
@@ -486,35 +417,5 @@ private fun MoneyField(value: String, onValueChange: (String) -> Unit, isError: 
             focusedBorderColor = MyFundsColors.Teal,
         ),
         modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-/** Borderless field so fixed-expense rows look like list lines. */
-@Composable
-private fun SlimField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    prefix: String? = null,
-    bold: Boolean = false,
-    keyboardType: KeyboardType = KeyboardType.Text,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        placeholder = { Text(placeholder, color = MyFundsColors.TextDisabled) },
-        prefix = prefix?.let { { Text(it, fontWeight = FontWeight.Bold) } },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            textAlign = if (bold) TextAlign.End else TextAlign.Start,
-        ),
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = Color.Transparent,
-            focusedBorderColor = MyFundsColors.Teal,
-        ),
-        modifier = modifier,
     )
 }

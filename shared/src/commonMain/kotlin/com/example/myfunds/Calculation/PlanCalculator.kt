@@ -7,15 +7,14 @@ import kotlinx.datetime.daysUntil
 /** Every derived amount shown on Dashboard, Budget and Can I Afford It?. */
 data class PlanSummary(
     val plannedIncome: Double,
-    val fixedExpensesTotal: Double,
-    val availableBalance: Double,   // income - fixed expenses
-    val flexibleSpending: Double,   // available balance - savings goal
-    val recordedSpending: Double,
+    val savingsGoal: Double,
+    val flexibleSpending: Double,   // income - savings goal
+    val recordedSpending: Double,   // total spent across the budget categories
     val remainingBudget: Double,    // flexible spending - recorded spending
     val daysUntilPayday: Int,
     val safeToSpendToday: Double,   // remaining budget / days until payday, never below 0
     val isOverBudget: Boolean,      // remaining budget < 0
-    val isOverCommitted: Boolean,   // fixed expenses + savings > income
+    val isOverCommitted: Boolean,   // savings goal > income
 )
 
 /**
@@ -26,9 +25,6 @@ object PlanCalculator {
 
     private const val EPSILON = 0.005 // half a cent
 
-    fun fixedExpensesTotal(plan: MonthlyPlan): Double =
-        plan.fixedExpenses.sumOf { it.amount }
-
     /** Days left before payday, at least 1 so we never divide by zero. */
     fun daysUntilPayday(today: LocalDate, payday: LocalDate): Int =
         today.daysUntil(payday).coerceAtLeast(1)
@@ -38,17 +34,14 @@ object PlanCalculator {
         recordedSpending: Double,
         today: LocalDate,
     ): PlanSummary {
-        val fixed = fixedExpensesTotal(plan)
-        val available = plan.income - fixed
-        val flexible = available - plan.savingsGoal
+        val flexible = plan.income - plan.savingsGoal
         val remaining = flexible - recordedSpending
         val days = daysUntilPayday(today, plan.payday)
         val safe = (remaining / days).coerceAtLeast(0.0)
 
         return PlanSummary(
             plannedIncome = plan.income,
-            fixedExpensesTotal = fixed,
-            availableBalance = available,
+            savingsGoal = plan.savingsGoal,
             flexibleSpending = flexible,
             recordedSpending = recordedSpending,
             remainingBudget = remaining,
@@ -68,19 +61,8 @@ object PlanCalculator {
         plan.groceriesEstimate?.let { if (it < 0) errors += "Groceries estimate cannot be negative." }
         plan.entertainmentEstimate?.let { if (it < 0) errors += "Entertainment estimate cannot be negative." }
 
-        plan.fixedExpenses.forEachIndexed { i, e ->
-            if (e.name.isBlank()) errors += "Fixed expense #${i + 1} needs a name."
-            if (e.amount < 0) {
-                val label = e.name.ifBlank { "#${i + 1}" }
-                errors += "Fixed expense $label cannot be negative."
-            }
-        }
-
-        // Only meaningful once the individual amounts are valid.
-        if (errors.isEmpty() &&
-            plan.savingsGoal > plan.income - fixedExpensesTotal(plan) + EPSILON
-        ) {
-            errors += "Savings goal cannot exceed income minus fixed expenses."
+        if (errors.isEmpty() && plan.savingsGoal > plan.income + EPSILON) {
+            errors += "Savings goal cannot exceed your income."
         }
         return errors
     }

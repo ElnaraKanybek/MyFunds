@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myfunds.Calculation.ExpenseRow
 import com.example.myfunds.Calculation.PlanFormParser
 import com.example.myfunds.Models.MonthlyPlan
 import com.example.myfunds.Repositories.PlanRepository
@@ -25,14 +24,10 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
         private set
     var entertainment by mutableStateOf("")
         private set
-    var rows by mutableStateOf(listOf<ExpenseRow>())
-        private set
     var errors by mutableStateOf(listOf<String>())
         private set
     var saved by mutableStateOf(false)
         private set
-
-    private var nextId = 0
 
     /** Loads the saved plan into the form (also used by Discard). */
     fun load() {
@@ -55,7 +50,6 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
         savings = plan?.savingsGoal?.let(::text) ?: ""
         groceries = plan?.groceriesEstimate?.let(::text) ?: ""
         entertainment = plan?.entertainmentEstimate?.let(::text) ?: ""
-        rows = plan?.fixedExpenses?.map { ExpenseRow(nextId++, it.name, text(it.amount)) } ?: emptyList()
     }
 
     private fun text(value: Double) =
@@ -69,17 +63,8 @@ class MonthlySetupViewModel(private val repository: PlanRepository) : ViewModel(
     fun onGroceriesChange(value: String) { groceries = value; edited() }
     fun onEntertainmentChange(value: String) { entertainment = value; edited() }
 
-    fun addExpense() { rows = rows + ExpenseRow(nextId++); edited() }
-    fun removeExpense(id: Int) { rows = rows.filterNot { it.id == id }; edited() }
-    fun onExpenseNameChange(id: Int, name: String) {
-        rows = rows.map { if (it.id == id) it.copy(name = name) else it }; edited()
-    }
-    fun onExpenseAmountChange(id: Int, amount: String) {
-        rows = rows.map { if (it.id == id) it.copy(amount = amount) else it }; edited()
-    }
-
     fun save() {
-        val result = PlanFormParser.parse(income, payday, savings, rows, groceries, entertainment)
+        val result = PlanFormParser.parse(income, payday, savings, groceries, entertainment)
         errors = result.errors
         val plan = result.plan ?: run { saved = false; return }
         viewModelScope.launch {

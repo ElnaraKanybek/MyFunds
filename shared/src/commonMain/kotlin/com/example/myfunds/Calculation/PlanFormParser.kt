@@ -1,11 +1,7 @@
 package com.example.myfunds.Calculation
 
-import com.example.myfunds.Models.FixedExpense
 import com.example.myfunds.Models.MonthlyPlan
 import kotlinx.datetime.LocalDate
-
-/** One editable fixed-expense row in the Monthly Setup form (amount kept as text while typing). */
-data class ExpenseRow(val id: Int, val name: String = "", val amount: String = "")
 
 data class PlanFormResult(val plan: MonthlyPlan?, val errors: List<String>)
 
@@ -35,7 +31,6 @@ object PlanFormParser {
         income: String,
         payday: String,
         savings: String,
-        rows: List<ExpenseRow>,
         groceries: String = "",
         entertainment: String = "",
     ): PlanFormResult {
@@ -50,18 +45,6 @@ object PlanFormParser {
         val paydayValue = parseDate(payday)
         if (paydayValue == null) errors += "Choose your next payday."
 
-        // Fully blank rows are ignored.
-        val expenses = mutableListOf<FixedExpense>()
-        rows.filter { it.name.isNotBlank() || it.amount.isNotBlank() }
-            .forEachIndexed { i, row ->
-                val amount = parseAmount(row.amount)
-                if (amount == null) {
-                    errors += "Fixed expense ${row.name.ifBlank { "#${i + 1}" }} needs a valid amount."
-                } else {
-                    expenses += FixedExpense(row.name.trim(), amount)
-                }
-            }
-
         val groceriesValue = parseOptional(groceries, "Groceries", errors)
         val entertainmentValue = parseOptional(entertainment, "Entertainment", errors)
 
@@ -71,7 +54,6 @@ object PlanFormParser {
             income = incomeValue!!,
             payday = paydayValue!!,
             savingsGoal = savingsValue!!,
-            fixedExpenses = expenses,
             groceriesEstimate = groceriesValue,
             entertainmentEstimate = entertainmentValue,
         )
