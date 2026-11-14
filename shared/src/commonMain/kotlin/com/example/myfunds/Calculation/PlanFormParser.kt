@@ -1,12 +1,7 @@
 package com.example.myfunds.Calculation
 
-
-import com.example.myfunds.Models.FixedExpense
 import com.example.myfunds.Models.MonthlyPlan
 import kotlinx.datetime.LocalDate
-
-/** One editable fixed-expense row in the Monthly Setup form (amount kept as text while typing). */
-data class ExpenseRow(val id: Int, val name: String = "", val amount: String = "")
 
 data class PlanFormResult(val plan: MonthlyPlan?, val errors: List<String>)
 
@@ -28,7 +23,6 @@ object PlanFormParser {
         income: String,
         payday: String,
         savings: String,
-        rows: List<ExpenseRow>,
     ): PlanFormResult {
         val errors = mutableListOf<String>()
 
@@ -39,23 +33,15 @@ object PlanFormParser {
         if (savingsValue == null) errors += "Savings goal must be a valid number."
 
         val paydayValue = parseDate(payday)
-        if (paydayValue == null) errors += "Payday must be a valid date (YYYY-MM-DD)."
-
-        // Fully blank rows are ignored.
-        val expenses = mutableListOf<FixedExpense>()
-        rows.filter { it.name.isNotBlank() || it.amount.isNotBlank() }
-            .forEachIndexed { i, row ->
-                val amount = parseAmount(row.amount)
-                if (amount == null) {
-                    errors += "Fixed expense ${row.name.ifBlank { "#${i + 1}" }} needs a valid amount."
-                } else {
-                    expenses += FixedExpense(row.name.trim(), amount)
-                }
-            }
+        if (paydayValue == null) errors += "Choose your next payday."
 
         if (errors.isNotEmpty()) return PlanFormResult(null, errors)
 
-        val plan = MonthlyPlan(incomeValue!!, paydayValue!!, savingsValue!!, expenses)
+        val plan = MonthlyPlan(
+            income = incomeValue!!,
+            payday = paydayValue!!,
+            savingsGoal = savingsValue!!,
+        )
         val validationErrors = PlanCalculator.validate(plan)
         return if (validationErrors.isEmpty()) PlanFormResult(plan, emptyList())
         else PlanFormResult(null, validationErrors)
