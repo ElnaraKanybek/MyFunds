@@ -53,7 +53,6 @@ The landing page provides access to the main application features through naviga
 - Monthly Setup
 - Budgeting Guide
 - Can I Afford It?
-- Sign Out
 
 The application uses a consistent pastel-inspired theme across its screens.
 
@@ -68,9 +67,6 @@ Profile fields include:
 - Full name (required).
 - Email address (required).
 - Phone number (optional).
-- About Me section to provide additional information about the user's spending habits and financial goals.
-
-Saved profiles are displayed in a list underneath to confirm successful creation.
 
 
 ### 3. Budget
@@ -96,8 +92,6 @@ Features include:
 
 - Monthly income.
 - Next payday.
-- Fixed expenses.
-- Flexible spending.
 - Financial planning information.
 
 The information entered is used to help users understand their available spending and organize their monthly budget.

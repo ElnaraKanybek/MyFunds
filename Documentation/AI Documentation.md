@@ -6,15 +6,15 @@
 **Project:** MyFunds  
 **Course:** Application Development II  
 **Team:** Youana Beshay, Mariya Benlazrek & Elnara Kanybek
-**AI Tools Used:** ChatGPT & Claude
+**AI Tools Used:** ChatGPT, Claude
 
 ### Team Members and Responsibilities
 
-| Team Member    | Assigned Feature / Responsibility                                                                                   |
-|----------------|---------------------------------------------------------------------------------------------------------------------|
-| Youana Beshay  | Can I Afford It screen, Budgeting Guide screen & AI Purchase Advisor screen (AI LevelUp)                            |
-| Mariya Benlazrek | Dashboard screen, About Us screen, Budgeting screen improvement &  AI budget coach in dashboard screen (AI LevelUp) |
-| Elnara Kanybek | Monthly Setup screen,  All Profile Related Screens & No Spending Challenge sreen (AI LevelUp)                       |
+| Team Member    | Assigned Feature / Responsibility                                                                                      |
+|----------------|------------------------------------------------------------------------------------------------------------------------|
+| Youana Beshay  | Can I Afford It screen, Budgeting Guide screen & AI Purchase Advisor screen (AI LevelUp)                               |
+| Mariya Benlazrek | Dashboard screen, About Us screen, Budgeting screen improvement &  AI budget coach in dashboard screen (AI LevelUp)    |
+| Elnara Kanybek | Database (backend) setup Monthly Setup screen,  All Profile Related Screens & No Spending Challenge sreen (AI LevelUp) |
 
 ---
 
@@ -24,7 +24,7 @@ This section records significant decisions influenced by AI throughout the team'
 
 Each team member should contribute entries when AI meaningfully influences a project decision.
 
-## ADR-01: [Decision Title]
+## ADR-01:
 
 **Date:** November 11, 2026
 
@@ -62,63 +62,60 @@ Reusing the existing financial calculations reduces duplicated code and keeps th
 
 ---
 
-## ADR-02: [Decision Title]
+# AI USAGE: Elnara Kanybek
 
-**Date:**
+**Tool:** Claude
 
-**Team Member(s) Involved:**
+### Up to 100% AI (backend)
+- Supabase database design and SQL: tables, constraints, triggers, migration
+- Authorization: Row Level Security policies, access grants, `AuthGate` (blocks signed-out users)
+- Authentication: `AuthRepository`, `AuthViewModel`, `AuthValidator` (registration and login rules)
+- Backend data access: `SupabasePlanRepository`, `ProfileRepository`, `SupabaseProvider`
 
-**Decision:**
+### Up to 50% AI (general app work)
+- Screen layouts and styling: Monthly Setup, Profile, Login/Registration screens
+- Calculation layer: `PlanCalculator`, `PlanFormParser`
+- Navigation changes and the Profile ViewModel
 
-**Context:**
+## 2. AI Decision Log (ADR format)
 
-**Options Considered:**
-- Option 1:
-- Option 2:
-- Option 3:
+### ADR-001: Use Supabase as the online database
+- **Status:** Accepted. Date: Nov 2026.
+- **Decision:** Use Supabase (hosted PostgreSQL plus authentication) with the supabase-kt client.
+- **Consequences:** No backend to build or host. Needs an internet connection and one shared project, and the free plan pauses after about a week of inactivity.
+- **AI role:** AI compared the different database options. The team made the decision.
 
-**AI Contribution:**
+### ADR-002: Authorization with Row Level Security, and secrets kept out of the repository
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** The proposal requires that users only access their own data and that passwords are never stored in plain text.
+- **Decision:** Enable Row Level Security on every table with policies based on the signed-in user. Grant table access only to signed-in users. Use only the publishable key in the app, kept in a gitignored `Secrets.kt`. Supabase Auth handles password hashing.
+- **Consequences:** Queries with no signed-in user return nothing. Each teammate creates their own `Secrets.kt`.
+- **AI role:** AI generated the SQL and security rules. I reviewed them and checked the tables in the Supabase dashboard.
 
-**Rationale (Human Decision):**
+### ADR-003: Authentication gate with one general login error
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** Signed-out users must not see screens, and a wrong login must not reveal which field was wrong.
+- **Decision:** An `AuthGate` shows only the login and registration screens until a session exists. Failed sign-in shows "Incorrect email or password."
+- **Consequences:** Safer, with less detail for users. Network errors get their own message.
+- **AI role:** AI generated the authentication code.
 
-**Lessons Learned:**
+### ADR-004: One calculation layer and a repository interface
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** The biggest project risk is screens calculating amounts differently or counting them twice.
+- **Decision:** Put all formulas in `PlanCalculator`. Screens depend on a `PlanRepository` interface, first with an in-memory version and then a Supabase version.
+- **Consequences:** Dashboard, Budget and Can I Afford It must call `PlanCalculator.summarize()`.
+- **AI role:** AI generated the code. I reviewed and ran them.
 
-**Consequences / Trade-offs:**
-
----
-
-## ADR-03: [Decision Title]
-
-**Date:**
-
-**Team Member(s) Involved:**
-
-**Decision:**
-
-**Context:**
-
-**Options Considered:**
-- Option 1:
-- Option 2:
-- Option 3:
-
-**AI Contribution:**
-
-**Rationale (Human Decision):**
-
-**Lessons Learned:**
-
-**Consequences / Trade-offs:**
-
----
+### ADR-005: Profile reads the signed-in account's data
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** The Profile screen was already completed in the previous assignments.
+- **Decision:** Load name and phone from the `profiles` table and email from the account, with editing and validation.
+- **Consequences:** The profile is consistent across sessions.
+- **AI role:** AI generated the repository and validation (backend, 100% allowance) and the screen layout (50%
 
 # 3. AI Technique Log
 
-This section documents significant AI-assisted coding and design challenges across the entire team.
-
-Create one entry for each important challenge, not for every individual prompt or minor bug fix.
-
-## Technique Log Entry 01: [Challenge / Feature]
+## Technique Log Entry 01: 
 
 **Date:** November 10-14, 2026
 
@@ -264,7 +261,6 @@ The generated code was reviewed and adapted to fit the existing project. The exp
 
 # 4. Team AI Conversation and Prompt Register
 
-All team members must save their original AI conversations, prompts and outputs.
 
 ## Team Member: Youana
 
@@ -1237,42 +1233,4 @@ private fun MessageCard(
 
 **Transcript Saved:** Yes
 
-### Mariya AI Log
 
-| ID | Date | Feature / Topic | AI Tool | Conversation / Prompt | Transcript Saved |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-
-### Elnara AI Log
-
-| ID | Date | Feature / Topic | AI Tool | Conversation / Prompt | Transcript Saved |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
----
-
-
-# 5. Team Reflection
-
-**How did AI help the team throughout development?**
-
-[Team response]
-
-**Which AI techniques were most effective?**
-
-[Team response]
-
-**What AI-generated suggestions did the team modify or reject? Why?**
-
-[Team response]
-
-**How did the team verify the correctness and quality of AI-generated code?**
-
-[Team response]
-
-**What did the team learn about responsible AI-assisted software development?**
-
-[Team response]
