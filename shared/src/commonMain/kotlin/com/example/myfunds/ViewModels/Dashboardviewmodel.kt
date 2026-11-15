@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalTime::class)
+
 
 package com.example.myfunds.ViewModels
 
@@ -66,7 +66,8 @@ class DashboardViewModel(
                     _state.value = DashboardState.Ready(summary, ringProgress(summary))
                 }
             } catch (e: Exception) {
-                _state.value = DashboardState.Error("Could not load your plan. Please try again.")
+                e.printStackTrace()   // to show the full error in the Run console
+                _state.value = DashboardState.Error("Could not load your plan: ${e.message}")
             }
         }
     }

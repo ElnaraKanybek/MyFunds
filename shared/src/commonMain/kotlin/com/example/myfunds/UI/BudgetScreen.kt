@@ -79,7 +79,10 @@ fun BudgetScreen(
             }
 
             // No plan yet: ask the user to complete Monthly Setup
-            is BudgetState.NoPlan -> NoPlanCard(onOpenSetup)
+            is BudgetState.NoPlan -> NoPlanCard(
+                onOpenSetup,
+                "Complete Monthly Setup first. Your category budgets come out of your flexible spending."
+            )
 
             is BudgetState.Ready -> {
                 SummaryCard(s.flexibleSpending, BudgetCalculator.totalBudgeted(s.budgets))

@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalTime::class)
 
 package com.example.myfunds.ViewModels
 
@@ -63,7 +62,8 @@ class BudgetViewModel(
                     _state.value = BudgetState.Ready(flexible, budgets)
                 }
             } catch (e: Exception) {
-                _state.value = BudgetState.Error("Could not load your budget. Please try again.")
+                e.printStackTrace()   // to show the full error in the Run console
+                _state.value = BudgetState.Error("Could not load your plan: ${e.message}")
             }
         }
     }

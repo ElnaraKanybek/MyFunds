@@ -114,7 +114,10 @@ fun DashboardScreen(
 
 // Shown when the user has not completed Monthly Setup
 @Composable
-fun NoPlanCard(onOpenSetup: () -> Unit) {
+fun NoPlanCard(
+    onOpenSetup: () -> Unit,
+    message: String = "Set up your monthly plan to see what is safe to spend."
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -123,7 +126,7 @@ fun NoPlanCard(onOpenSetup: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            "Set up your monthly plan to see what is safe to spend.",
+            message,
             color = MaterialTheme.colorScheme.onTertiary,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold
