@@ -20,6 +20,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import com.example.myfunds.theme.MyFundsColors
 
+/**
+ * Displays an informational card for the Budgeting Guide screen.
+ *
+ * Each card contains a full-color illustration, a title, a subtitle,
+ * and a detailed description to provide students with practical
+ * financial education and budgeting advice.
+ *
+ * The card is static and does not perform any navigation or
+ * interactive actions.
+ *
+ * @param title The heading displayed at the top of the card.
+ * @param subtitle A short description introducing the topic.
+ * @param icon The illustration displayed beside the card content.
+ * @param details Detailed information or practical budgeting advice.
+ * @param backgroundColor The background color used for the card.
+ */
+
 @Composable
 
 fun GuideCard(
@@ -29,6 +46,7 @@ fun GuideCard(
     details : String,
     backgroundColor : Color
     ) {
+    // Create a rounded card using the background color provided.
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -39,6 +57,7 @@ fun GuideCard(
             defaultElevation = 2.dp
         )
     ) {
+        // Arrange the illustration and text content horizontally.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -56,10 +75,11 @@ fun GuideCard(
             )
 
             Spacer(Modifier.width(20.dp))
-
+            // Arrange the title, subtitle and details vertically.
             Column(
                 modifier = Modifier.weight(1f)
             ) {
+                // Display the card heading.
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -68,13 +88,14 @@ fun GuideCard(
 
                 Spacer(Modifier.height(6.dp))
 
+                // Display a short introduction to the topic.
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MyFundsColors.TextSecondary
                 )
                 Spacer(Modifier.height(4.dp))
-
+                // Display the detailed budgeting information.
                 Text(
                     text = details,
                     style =  MaterialTheme.typography.bodySmall,
