@@ -5,8 +5,8 @@
 
 **Project:** MyFunds  
 **Course:** Application Development II  
-**Team:** Youana Beshay, Mariya Benlazrek & Elnara 
-**AI Tools Used:** ChatGPT
+**Team:** Youana Beshay, Mariya Benlazrek & Elnara Kanybek
+**AI Tools Used:** ChatGPT & Claude
 
 ### Team Members and Responsibilities
 

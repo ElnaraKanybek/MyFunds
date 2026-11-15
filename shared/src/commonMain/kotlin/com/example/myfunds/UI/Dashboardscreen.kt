@@ -82,26 +82,26 @@ fun DashboardScreen(
 
                 // Warning banners (only one can show at a time)
                 if (summary.isOverCommitted) {
+                    // Over-committed now means: savings goal is bigger than income
                     WarningBanner(
-                        "Planned expenses and savings exceed your income. " +
-                                "Lower your savings goal or fixed expenses in Monthly Setup."
+                        "Your savings goal is higher than your income. " +
+                                "Lower your savings goal in Monthly Setup."
                     )
                 } else if (summary.isOverBudget) {
                     WarningBanner("You have spent more than your flexible budget this month.")
                 }
 
-                // The five labelled cards
+                // The four labelled cards (all values come from PlanCalculator)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    InfoCard("Available balance", formatMoney(summary.availableBalance), Modifier.weight(1f))
                     InfoCard("Remaining budget", formatMoney(summary.remainingBudget), Modifier.weight(1f))
+                    InfoCard("Planned income", formatMoney(summary.plannedIncome), Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    InfoCard("Planned income", formatMoney(summary.plannedIncome), Modifier.weight(1f))
-                    InfoCard("Fixed expenses", formatMoney(summary.fixedExpensesTotal), Modifier.weight(1f))
+                    InfoCard("Savings goal", formatMoney(summary.savingsGoal), Modifier.weight(1f))
+                    InfoCard("Flexible spending", formatMoney(summary.flexibleSpending), Modifier.weight(1f))
                 }
-                InfoCard("Flexible spending", formatMoney(summary.flexibleSpending), Modifier.fillMaxWidth())
 
-                // Shortcut buttons
+                // Shortcut buttons (unchanged)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ShortcutButton("Monthly Setup", onOpenSetup, Modifier.weight(1f))
                     ShortcutButton("Budget", onOpenBudget, Modifier.weight(1f))

@@ -85,7 +85,7 @@ fun BudgetScreen(
             )
 
             is BudgetState.Ready -> {
-                SummaryCard(s.flexibleSpending, BudgetCalculator.totalBudgeted(s.budgets))
+                CategoryTotalsCard(s.flexibleSpending, BudgetCalculator.totalBudgeted(s.budgets))
 
                 // Validation messages
                 for (message in s.errors) {
@@ -101,7 +101,7 @@ fun BudgetScreen(
                         spendText = spendTexts[budget.category] ?: "",
                         onSpendChange = { spendTexts[budget.category] = it },
                         onAddSpending = {
-                            viewModel.addSpending(budget.category, spendTexts[budget.category] ?: "")
+                            viewModel.addSpending(budget.category, spendTexts[budget.category] ?: "", amountTexts.toMap())
                             spendTexts[budget.category] = ""
                         }
                     )
@@ -120,7 +120,7 @@ fun BudgetScreen(
 
 // Top card: flexible spending and how much of it is assigned to categories
 @Composable
-fun SummaryCard(flexibleSpending: Double, totalBudgeted: Double) {
+fun CategoryTotalsCard(flexibleSpending: Double, totalBudgeted: Double) {
     val textColor = MaterialTheme.colorScheme.onTertiary
     Column(
         modifier = Modifier

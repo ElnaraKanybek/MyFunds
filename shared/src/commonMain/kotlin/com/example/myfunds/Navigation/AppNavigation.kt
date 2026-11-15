@@ -311,7 +311,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         DashboardScreen(
                             onOpenSetup = { currentScreen = "setup" },
                             onOpenBudget = { currentScreen = "budget" },
-                            onOpenAfford = { }   // TODO: open Can I Afford It? when that screen exists
+                            onOpenAfford = { currentScreen = "purchaseChecker"}
                         )
                     }
                 }
