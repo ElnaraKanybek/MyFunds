@@ -9,6 +9,8 @@
 - It is a budgeting app that helps students that struggle financially to save-up. The application includes many screens that allows students to manage and create budgets based on their needs.
 - We are planning on adding a dashboard that gives students a quick overview of their financial situation, including their current balance, total income, total expenses, and remaining budget.
 - The application will also include progress bars to visually show students how much of their budget they have used and how close they are to reaching their savings goals.
+- - The application includes a dashboard that gives students a quick overview of their monthly plan: how much is safe to spend today, the remaining budget, their planned income and their savings goal.
+- Students set up their monthly income, payday and savings goal once, divide their flexible spending into budget categories, and track what they spend in each one.
 - Students can also add and manage income and expenses, allowing the application to calculate their available balance and show how much money they have left to spend.
 
 ## Quick-start
@@ -82,7 +84,22 @@ Features include:
 - Amount remaining.
 - Progress bar to visually represent budget usage.
 
-### 4. Monthly Setup
+### 4. Dashboard
+![Dashboard screen](../assets/images/dashboard-screen.png)
+
+Provides an overview of the user's financial situation and summarizes important budgeting information in one place.
+
+Features include:
+- Available balance.
+- Remaining monthly budget.
+- Planned income.
+- Fixed expenses.
+- Flexible spending.
+- Safe to spend today.
+
+The dashboard helps users monitor their financial situation and make informed spending decisions.
+
+### 5. Monthly Setup
 
 ![Monthly Setup screen](../assets/images/monthly-setup-screen.png)
 
@@ -96,7 +113,7 @@ Features include:
 
 The information entered is used to help users understand their available spending and organize their monthly budget.
 
-### 5. Budgeting Guide
+### 6. Budgeting Guide
 
 ![Budgeting Guide screen](../assets/images/budgeting-guide-screen.png)
 
@@ -112,7 +129,7 @@ The screen contains five educational cards:
 
 Each card includes an illustration, a short introduction, and educational information.
 
-### 6. Can I Afford It?
+### 7. Can I Afford It?
 
 ![Can I Afford It screen](../assets/images/can-I-afford-it-screen.png)
 
@@ -128,6 +145,26 @@ Features include:
 - AI Advisor integration point.
 
 The Purchase Checker uses the user's financial information to help evaluate purchasing decisions.
+
+
+### 8. App Navigation  
+
+![App Navigation screen](../assets/images/app-navigation-screen.png)
+The application uses a centralized navigation system to allow users to access the different screens.
+
+The main navigation is managed through the AppNavigation composable, which determines which screen is displayed based on the user's selection.
+
+The landing page provides navigation to the following screens:
+- Profile
+- Monthly Budget
+- Budget
+- Dashboard
+- Can I Afford It?
+- Budgeting Guide
+
+Users can return to the landing page through the Back buttons available on the respective screens.
+
+The application also provides a Sign Out option through the landing page and Profile screen.
 
 ## Application Theme and Design
 
