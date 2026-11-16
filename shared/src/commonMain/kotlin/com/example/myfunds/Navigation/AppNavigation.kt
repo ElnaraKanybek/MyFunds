@@ -1,4 +1,3 @@
-
 package com.example.myfunds.Navigation
 
 import androidx.compose.foundation.background
@@ -36,6 +35,7 @@ import com.example.myfunds.UI.MonthlySetupScreen
 import com.example.myfunds.UI.CanIAffordItScreen
 import com.example.myfunds.theme.MyFundsTheme
 import com.example.myfunds.theme.MyFundsColors
+import com.example.myfunds.UI.DashboardScreen
 
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
@@ -122,6 +122,33 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                             Spacer(
                                 modifier = Modifier.height(40.dp)
+                            )
+
+                            // DASHBOARD BUTTON - PERIWINKLE
+
+                            Button(
+                                onClick = {
+                                    currentScreen = "dashboard"
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+
+                                shape = MaterialTheme.shapes.large,
+
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.Periwinkle,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Dashboard",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
                             )
 
                             // PROFILE BUTTON - TEAL
@@ -263,6 +290,33 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                 }
 
                 // ==================================
+                // DASHBOARD SCREEN
+                // ==================================
+
+                "dashboard" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        DashboardScreen(
+                            onOpenSetup = { currentScreen = "setup" },
+                            onOpenBudget = { currentScreen = "budget" },
+                            onOpenAfford = { currentScreen = "purchaseChecker"}
+                        )
+                    }
+                }
+
+                // ==================================
                 // PROFILE SCREEN
                 // ==================================
 
@@ -304,7 +358,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             Text("Back")
                         }
 
-                        BudgetScreen()
+                        BudgetScreen(onOpenSetup = { currentScreen = "setup" })
                     }
                 }
 

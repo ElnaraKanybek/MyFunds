@@ -1,4 +1,3 @@
-
 # MyFunds – Team AI Usage Documentation
 
 ## 1. Project Information
@@ -112,6 +111,24 @@ Reusing the existing financial calculations reduces duplicated code and keeps th
 - **Decision:** Load name and phone from the `profiles` table and email from the account, with editing and validation.
 - **Consequences:** The profile is consistent across sessions.
 - **AI role:** AI generated the repository and validation (backend, 100% allowance) and the screen layout (50%
+# AI USAGE LOG - Mariya
+
+### ADR-001: Dashboard reuses PlanCalculator
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** I had no Dashboard yet and needed to decide where the calculations should live.
+- **Decision:** The Dashboard gets every amount from PlanCalculator.summarize() and never calculates amounts itself. This follows ADR-004 of Elnara.
+- **Consequences:** Numbers match on every screen. When PlanSummary lost the available-balance and fixed-expenses fields, my screen stopped compiling and I had to update it.
+- **AI role:** Claude’s first suggestion used its own formulas. After I shared our PlanCalculator, it helped me understand how and where to implement it.
+- Claude also showed me how to build the progress ring (two arcs drawn on a Canvas, a light track and a colored arc showing the remaining budget as a share of flexible spending, red when over budget) and wrote the code for it. I chose to show the amount inside the ring so it doesn’t rely on color alone.
+
+### ADR-002: Budget screen restyled and restructured around six fixed categories
+- **Status:** Accepted. Date: Nov 2026.
+- **Context:** The screen already existed but did not match the theme or the proposal, and it did not save data. The Expenses screens were being removed.
+- **Decision:** Keep the existing screen as the starting point, restyle it, and restructure it around six fixed categories (Food, School, Transportation, Entertainment, Shopping, Bills) with a BudgetCalculator, ViewModel and repository.
+- **Consequences:** The screen matches the proposal, but I lost some old features (presets, method picker).
+- Since this is not the main focus of the sprint i made it to work and i will see if i modify the budget screen and add those lost features back.
+- **AI role:** Claude was used as a support tool for design and implementation guidance. I adapted the screen to fit the app’s theme, built the category structure, implemented the calculator, ViewModel, repository, 
+- AI helped me with the SQL scripts,and told me how to fix some issues found during testing, including budget values being lost when adding spending and database configuration problems.
 
 # 3. AI Technique Log
 
@@ -212,21 +229,23 @@ The generated code was reviewed and adapted to fit the existing project. The exp
 ## Technique Log Entry 02: [Challenge / Feature]
 
 **Date:**
-
-**Team Member(s):**
+Nov 2026
+**Team Member(s):** Mariya
 
 **Feature / Work Area:**
-
+Dashboard Screen and Budget Screen
 **Challenge / Context:**
-
+I had no Dashboard, so after structuring it, i asked Claude where the calculations should live, 
+and how to build the progress ring. My Budget screen already existed, but it did not match the app’s theme or the proposal (fixed categories, limits, saving data),
+so I have Claude to help me restyle and restructure it.
 **AI Tool(s):**
-
+Claude
 **Prompting Approaches Used:**
 - [ ] Zero-shot
-- [ ] Few-shot
-- [ ] Structured prompting
-- [ ] Multi-step prompting
-- [ ] Reasoning / decomposition
+- [x] Few-shot
+- [x] Structured prompting
+- [x] Multi-step prompting
+- [x] Reasoning / decomposition
 - [ ] Knowledge generation
 - [ ] CoT / reasoning
 - [ ] Prompt chaining
@@ -234,29 +253,34 @@ The generated code was reviewed and adapted to fit the existing project. The exp
 - [ ] Self-consistency
 
 **Prompt Elements Used:**
-- [ ] Goal
-- [ ] Context
-- [ ] Requirements
-- [ ] Constraints
-- [ ] Examples
-- [ ] Output format
+- [x] Goal
+- [x] Context
+- [x] Requirements
+- [x] Constraints
+- [x] Examples
+- [x] Output format
 
 **Iteration / Adaptation:**
-
+As development progressed, I provided more context such as existing files, screenshots, and error messages to make the solutions fit the project better. 
+The dashboard ring went through several revisions before the final design. The Budget screen also involved a lot of back-and-forth, with some design suggestions being adjusted or rejected to better match the app. 
+AI was also used to explain the budget calculations,
+helping me understand and verify the logic before implementing and refining the final solution.
 **Verification:**
-
+Compilation: fixed errors one at a time.
+Manual testing: ran the app, entered budgets and spending, and found the bugs above. 
+Code review: compared both screens with the mockups and the acceptance criteria in our proposal.
 **AI Output:**
 - [ ] Used essentially as generated
 - [ ] Modified
-- [ ] Used as reference / ideas
+- [x] Used as reference / ideas
 - [ ] Rejected
 
-**Code Impact:** ___%
+**Code Impact:** 35%-40%
 
-**Time:** ___ minutes.
+**Time:** 4 hours.
 
 **Result / Reflection:**
-
+Claude saved time on structure, the ring and the calculator, and it explained compiler and Supabase errors well.
 ---
 
 # 4. Team AI Conversation and Prompt Register
@@ -1230,7 +1254,56 @@ private fun MessageCard(
 }
 
 ```
+### Entry 03 – Dashboard Progress Ring
 
-**Transcript Saved:** Yes
+**Date:** November 2026
 
+**Feature / Topic:** Code Generation
+
+**AI Tool:** Claude
+
+**Original Prompt:**
+```text
+Generate a Jetpack Compose budget progress ring that matches my existing Material 3 theme.
+The ring should show a background track, a colored progress arc representing the remaining budget
+```
+
+**AI-Generated Output:**
+```kotlin
+// A ring drawn with two arcs: a light track and a colored arc on top
+@Composable
+fun ProgressRing(progress: Float, color: Color, centerText: String, smallText: String) {
+    val trackColor = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onTertiary
+
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(104.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeWidth = 12.dp.toPx()
+            val inset = strokeWidth / 2
+            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+
+            // Background track (full circle)
+            drawArc(
+                color = trackColor,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+            // Colored arc (the part that is left)
+            drawArc(
+                color = color,
+                startAngle = -90f,
+                sweepAngle = 360f * progress,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+        }
+    }
+}
+```
 

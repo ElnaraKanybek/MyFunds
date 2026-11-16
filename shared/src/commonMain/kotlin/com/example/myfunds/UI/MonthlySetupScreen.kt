@@ -113,7 +113,7 @@ fun MonthlySetupScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // ---- Summary ----
-            SummaryCard(
+            BudgetSummaryCard(
                 flexible = summary.flexibleSpending,
                 savings = previewPlan.savingsGoal,
             )
@@ -278,7 +278,7 @@ private fun TopBar(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SummaryCard(flexible: Double, savings: Double) {
+private fun BudgetSummaryCard(flexible: Double, savings: Double) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
