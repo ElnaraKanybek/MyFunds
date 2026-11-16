@@ -1,3 +1,4 @@
+
 package com.example.myfunds.Navigation
 
 import androidx.compose.foundation.background
@@ -10,15 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +34,9 @@ import com.example.myfunds.UI.BudgetingGuideScreen
 import com.example.myfunds.UI.ProfileScreen
 import com.example.myfunds.UI.MonthlySetupScreen
 import com.example.myfunds.UI.CanIAffordItScreen
+import com.example.myfunds.UI.DashboardScreen
 import com.example.myfunds.theme.MyFundsTheme
 import com.example.myfunds.theme.MyFundsColors
-import com.example.myfunds.UI.DashboardScreen
 
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
@@ -124,34 +125,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(40.dp)
                             )
 
-                            // DASHBOARD BUTTON - PERIWINKLE
-
-                            Button(
-                                onClick = {
-                                    currentScreen = "dashboard"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Periwinkle,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Dashboard",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
-                            )
-
-                            // PROFILE BUTTON - TEAL
+                            // 1. PROFILE BUTTON - TEAL
 
                             Button(
                                 onClick = {
@@ -178,11 +152,34 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
+                            // 2. MONTHLY BUDGET BUTTON - TEAL
+
+                            Button(
+                                onClick = {
+                                    currentScreen = "setup"
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+
+                                shape = MaterialTheme.shapes.large,
+
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.Teal,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Monthly Budget",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
                             Spacer(
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // BUDGET BUTTON - PERIWINKLE
+                            // 3. BUDGET BUTTON - PERIWINKLE
 
                             Button(
                                 onClick = {
@@ -205,21 +202,29 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
+
+                            // 4. DASHBOARD BUTTON - PERIWINKLE
 
                             Button(
-                                onClick = { currentScreen = "setup" },
+                                onClick = {
+                                    currentScreen = "dashboard"
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(58.dp),
+
                                 shape = MaterialTheme.shapes.large,
+
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Teal,
+                                    containerColor = MyFundsColors.Periwinkle,
                                     contentColor = MyFundsColors.TextPrimary
                                 )
                             ) {
                                 Text(
-                                    text = "Monthly Setup",
+                                    text = "Dashboard",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -228,7 +233,34 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // BUDGETING GUIDE BUTTON - SOFT MINT
+                            // 5. CAN I AFFORD IT? BUTTON - LAVENDER
+
+                            Button(
+                                onClick = {
+                                    currentScreen = "purchaseChecker"
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(58.dp),
+
+                                shape = MaterialTheme.shapes.large,
+
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MyFundsColors.Lavender,
+                                    contentColor = MyFundsColors.TextPrimary
+                                )
+                            ) {
+                                Text(
+                                    text = "Can I Afford It?",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+
+                            Spacer(
+                                modifier = Modifier.height(16.dp)
+                            )
+
+                            // 6. BUDGETING GUIDE BUTTON - SOFT MINT
 
                             Button(
                                 onClick = {
@@ -255,33 +287,8 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // CAN I AFFORD IT? BUTTON
-                            Button(
-                                onClick = {
-                                    currentScreen = "purchaseChecker"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Lavender,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Can I Afford It?",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
-                            )
-
                             // SIGN OUT BUTTON
+
                             TextButton(onClick = onSignOut) {
                                 Text("Sign out")
                             }
@@ -311,7 +318,9 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         DashboardScreen(
                             onOpenSetup = { currentScreen = "setup" },
                             onOpenBudget = { currentScreen = "budget" },
-                            onOpenAfford = { currentScreen = "purchaseChecker"}
+                            onOpenAfford = {
+                                currentScreen = "purchaseChecker"
+                            }
                         )
                     }
                 }
@@ -367,6 +376,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                 // ==================================
 
                 "setup" -> {
+
                     MonthlySetupScreen(
                         onBack = {
                             currentScreen = "home"
