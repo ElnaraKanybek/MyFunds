@@ -50,6 +50,11 @@ jobs:
           )
           PY
 
+      - name: Verify generated file
+        run: |
+          test -f shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt
+          echo "Secrets.kt successfully generated"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
