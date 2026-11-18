@@ -28,13 +28,10 @@ jobs:
           python3 - <<'PY'
           import os
           from pathlib import Path
-
           url = os.environ.get("SUPABASE_URL", "")
           key = os.environ.get("SUPABASE_KEY", "")
-
           if not url or not key:
               raise SystemExit("Missing Supabase GitHub Actions secrets")
-
           def kotlin_string(value):
               escaped = (
                   value.replace("\\", "\\\\")
@@ -42,32 +39,27 @@ jobs:
                        .replace("$", "\\$")
               )
               return '"' + escaped + '"'
-
           path = Path(
-              "shared/src/commonMain/kotlin/com/example/myfunds/Supabase/Secrets.kt"
+              "shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt"
           )
           path.parent.mkdir(parents=True, exist_ok=True)
-
           content = (
-              "package com.example.myfunds.Supabase\n\n"
+              "package com.example.myfunds.Data\n\n"
               "object Secrets {\n"
               f"    const val SUPABASE_URL = {kotlin_string(url)}\n"
               f"    const val SUPABASE_KEY = {kotlin_string(key)}\n"
               "}\n"
           )
-
           path.write_text(content, encoding="utf-8")
           print("SUCCESS: Supabase Secrets.kt generated")
           PY
-
       - name: Verify generated source
         run: |
-          FILE="shared/src/commonMain/kotlin/com/example/myfunds/Supabase/Secrets.kt"
+          FILE="shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt"
           test -f "$FILE" || exit 1
-          grep -q "package com.example.myfunds.Supabase" "$FILE" || exit 1
+          grep -q "package com.example.myfunds.Data" "$FILE" || exit 1
           grep -q "object Secrets" "$FILE" || exit 1
           echo "Supabase source verified successfully"
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
