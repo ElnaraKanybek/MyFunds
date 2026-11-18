@@ -18,12 +18,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout repository
-      - name: Check out the code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Generate Supabase Secrets.kt
-      - name: Generate Supabase secrets source
+      # Generate Secrets.kt in the SAME package as SupabaseProvider.kt
+      - name: Generate Supabase secrets
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
@@ -36,23 +35,22 @@ jobs:
           key = os.environ.get("SUPABASE_KEY", "")
 
           if not url or not key:
-              raise SystemExit("ERROR: Missing SUPABASE_URL or SUPABASE_KEY GitHub secret")
+              raise SystemExit("Missing Supabase GitHub Actions secrets")
 
           def kotlin_string(value):
-              return '"' + (
-                  value.replace("\\", "\\\\")
-                       .replace('"', '\\"')
-                       .replace("$", "\\$")
-              ) + '"'
+              escaped = (value.replace("\\", "\\\\")
+                              .replace('"', '\\"')
+                              .replace("$", "\\$"))
+              return '"' + escaped + '"'
 
           path = Path(
-              "shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt"
+              "shared/src/commonMain/kotlin/com/example/myfunds/Supabase/Secrets.kt"
           )
 
           path.parent.mkdir(parents=True, exist_ok=True)
 
           content = (
-              "package com.example.myfunds.Data\n\n"
+              "package com.example.myfunds.Supabase\n\n"
               "object Secrets {\n"
               f"    const val SUPABASE_URL = {kotlin_string(url)}\n"
               f"    const val SUPABASE_KEY = {kotlin_string(key)}\n"
@@ -60,46 +58,35 @@ jobs:
           )
 
           path.write_text(content, encoding="utf-8")
-
-          print("SUCCESS: Secrets.kt generated")
+          print("SUCCESS: Supabase Secrets.kt generated")
 
           PY
 
-      # 3. Verify generated file
-      - name: Verify Supabase configuration
+      - name: Verify generated source
         run: |
-          FILE="shared/src/commonMain/kotlin/com/example/myfunds/Data/Secrets.kt"
+          FILE="shared/src/commonMain/kotlin/com/example/myfunds/Supabase/Secrets.kt"
 
-          if [ ! -f "$FILE" ]; then
-            echo "ERROR: Secrets.kt was not generated"
-            exit 1
-          fi
-
-          grep -q "package com.example.myfunds.Data" "$FILE" || exit 1
+          test -f "$FILE" || exit 1
+          grep -q "package com.example.myfunds.Supabase" "$FILE" || exit 1
           grep -q "object Secrets" "$FILE" || exit 1
 
-          echo "SUCCESS: Supabase configuration file verified"
+          echo "Supabase source verified successfully"
 
-      # 4. Set up Java
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      # 5. Set up Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # 6. Make Gradle executable
-      - name: Make gradlew executable
+      - name: Make Gradle executable
         run: chmod +x gradlew
 
-      # 7. Build Android application
-      - name: Build the Android app
+      - name: Build Android app
         run: ./gradlew :androidApp:assembleDebug
 
-      # 8. Create GitHub release
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
