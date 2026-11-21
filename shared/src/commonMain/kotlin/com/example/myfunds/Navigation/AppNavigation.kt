@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.DisposableEffect
+import com.example.myfunds.ExternalUriHandler
 
 import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
@@ -45,7 +47,22 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
         mutableStateOf("home")
     }
 
-    MyFundsTheme {
+    DisposableEffect(Unit) {
+        ExternalUriHandler.listener = { uri ->
+            val path = uri.substringBefore("?").substringAfterLast("/")
+
+            if (path == "guide") {
+                currentScreen = "guide"
+            }
+        }
+        onDispose {
+            ExternalUriHandler.listener = null
+        }
+    }
+
+
+
+MyFundsTheme {
 
         Surface(
             modifier = Modifier
