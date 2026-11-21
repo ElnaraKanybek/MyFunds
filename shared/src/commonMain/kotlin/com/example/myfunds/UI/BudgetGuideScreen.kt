@@ -24,11 +24,14 @@ import myfunds.shared.generated.resources.overspending
 import org.jetbrains.compose.resources.painterResource
 import com.example.myfunds.Composables.GuideCard
 import com.example.myfunds.theme.MyFundsColors
+import androidx.compose.material3.Button
+import androidx.compose.ui.Alignment
+import rememberResultResponder
 
-    @Composable
+@Composable
     fun BudgetingGuideScreen(
     ) {
-
+        val sendResultAndClose = rememberResultResponder()
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -129,5 +132,14 @@ import com.example.myfunds.theme.MyFundsColors
             )
 
             Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    sendResultAndClose("Budgeting Guide opened successfully!")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Return to MyFunds Launcher")
+            }
         }
     }
