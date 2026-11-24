@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "990059353883",
+    "project_id": "myfunds-30b79",
+    "storage_bucket": "myfunds-30b79.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:990059353883:android:aa391dcc02ae2c2f56a5be",
+        "android_client_info": {
+          "package_name": "com.example.myfunds"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCrF9YPZ8GP5f8AKVNK2WeTP0jsnQglyqg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
