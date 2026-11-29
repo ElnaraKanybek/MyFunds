@@ -1,7 +1,9 @@
 package com.example.myfunds.UI
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +57,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myfunds.ViewModels.ProfileViewModel
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import com.example.myfunds.theme.MyFundsColors
 
 @Composable
@@ -62,13 +68,18 @@ fun ProfileScreen(
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
 
+    // Opens the phone's gallery (or the file chooser on desktop and web).
+    val photoPicker = rememberFilePickerLauncher(type = FileKitType.Image) { file ->
+        if (file != null) viewModel.onPhotoPicked(file)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MyFundsColors.White)
             .verticalScroll(rememberScrollState()),
     ) {
-        Header(viewModel)
+        Header(viewModel, onPickPhoto = { photoPicker.launch() })
 
         if (viewModel.loading) {
             Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
@@ -116,7 +127,7 @@ fun ProfileScreen(
 // ---------------------------------------------------------------- Header
 
 @Composable
-private fun Header(viewModel: ProfileViewModel) {
+private fun Header(viewModel: ProfileViewModel, onPickPhoto: () -> Unit) {
     val profile = viewModel.profile
     Box(
         modifier = Modifier
@@ -131,15 +142,43 @@ private fun Header(viewModel: ProfileViewModel) {
             modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier = Modifier.size(96.dp).clip(CircleShape).background(MyFundsColors.Lavender),
-                contentAlignment = Alignment.Center,
-            ) {
-                val initials = initialsOf(profile.name)
-                if (initials.isEmpty()) {
-                    Icon(Icons.Default.Person, contentDescription = null, tint = MyFundsColors.TextPrimary, modifier = Modifier.size(44.dp))
-                } else {
-                    Text(initials, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MyFundsColors.TextPrimary)
+            Box(contentAlignment = Alignment.BottomEnd) {
+                Box(
+                    modifier = Modifier
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .background(MyFundsColors.Lavender)
+                        .clickable(onClick = onPickPhoto),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val photo = viewModel.avatar
+                    val initials = initialsOf(profile.name)
+                    when {
+                        photo != null -> Image(
+                            bitmap = photo,
+                            contentDescription = "Profile photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        initials.isEmpty() ->
+                            Icon(Icons.Default.Person, contentDescription = null, tint = MyFundsColors.TextPrimary, modifier = Modifier.size(44.dp))
+                        else ->
+                            Text(initials, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MyFundsColors.TextPrimary)
+                    }
+                    if (viewModel.avatarBusy) {
+                        CircularProgressIndicator(color = MyFundsColors.Teal, modifier = Modifier.size(36.dp))
+                    }
+                }
+                // Small camera badge: tap to choose a photo
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(MyFundsColors.Teal)
+                        .clickable(onClick = onPickPhoto),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Default.PhotoCamera, contentDescription = "Change photo", tint = MyFundsColors.TextPrimary, modifier = Modifier.size(18.dp))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -151,6 +190,11 @@ private fun Header(viewModel: ProfileViewModel) {
                 textAlign = TextAlign.Center,
             )
             Text(profile.email, color = MyFundsColors.TextSecondary)
+            if (viewModel.avatar != null && !viewModel.editing) {
+                TextButton(onClick = viewModel::removePhoto, enabled = !viewModel.avatarBusy) {
+                    Text("Remove photo", color = MyFundsColors.TextSecondary, fontWeight = FontWeight.SemiBold)
+                }
+            }
             if (!viewModel.editing && !viewModel.loading) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
@@ -221,13 +265,8 @@ private fun InfoRow(icon: ImageVector, label: String, value: String, filled: Boo
 private fun EditCard(viewModel: ProfileViewModel) {
     SectionCard("Personal information") {
         ProfileField(viewModel.nameField, viewModel::onNameChange, "Name", Icons.Default.Person)
-        Text(
-            "Your name updates everywhere in the app.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MyFundsColors.TextSecondary,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 12.dp),
-        )
-        ProfileField(viewModel.emailField, viewModel::onEmailChange, "Email", Icons.Default.Email, KeyboardType.Email)
+        Spacer(Modifier.height(12.dp))
+        ProfileField(viewModel.profile.email, {}, "Email", Icons.Default.Email, KeyboardType.Email, enabled = false)
         Spacer(Modifier.height(12.dp))
         ProfileField(viewModel.phoneField, viewModel::onPhoneChange, "Phone (optional)", Icons.Default.Phone, KeyboardType.Phone)
     }
@@ -250,18 +289,23 @@ private fun ProfileField(
     label: String,
     icon: ImageVector,
     keyboardType: KeyboardType = KeyboardType.Text,
+    enabled: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
+        enabled = enabled,
         shape = RoundedCornerShape(24.dp),
         leadingIcon = { IconBox(icon, size = 40.dp) },
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = MyFundsColors.Border,
             focusedBorderColor = MyFundsColors.Teal,
+            disabledBorderColor = MyFundsColors.Border,
+            disabledTextColor = MyFundsColors.TextSecondary,
+            disabledLabelColor = MyFundsColors.TextSecondary,
         ),
         modifier = Modifier.fillMaxWidth(),
     )

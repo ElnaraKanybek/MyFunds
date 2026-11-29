@@ -1,65 +1,99 @@
 package com.example.myfunds.Supabase
 
-
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.storage.storage
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-data class UserProfile(val name: String, val email: String, val phone: String)
+data class UserProfile(
+    val name: String,
+    val email: String,
+    val phone: String,
+    val avatarPath: String? = null,
+)
 
-enum class EmailChange { NONE, UPDATED, PENDING_CONFIRMATION }
-
-data class SaveResult(val profile: UserProfile, val emailChange: EmailChange)
+@Serializable
+private data class ProfileReadRow(
+    val id: String,
+    val name: String,
+    val phone: String?,
+    @SerialName("avatar_path") val avatarPath: String?,
+)
 
 // No default on phone on purpose: a cleared phone is sent as null.
+// The avatar path is NOT part of this row, so saving name/phone never touches the photo.
 @Serializable
-private data class ProfileRow(
+private data class ProfileWriteRow(
     val id: String,
     val name: String,
     val phone: String?,
 )
 
+// No default on purpose: null (photo removed) must be sent.
+@Serializable
+private data class AvatarUpdate(
+    @SerialName("avatar_path") val avatarPath: String?,
+)
+
 /**
- * The signed-in user's profile: name and phone live in the profiles table,
- * the email lives on the Supabase account.
+ * The signed-in user's profile: name, phone and photo path live in the profiles table,
+ * the photo file lives in the private "avatars" bucket, and the email lives on the
+ * Supabase account and is read-only (it is the login).
  */
 object ProfileRepository {
+    private const val AVATAR_BUCKET = "avatars"
+
     private val db get() = SupabaseProvider.client
     private val auth get() = db.auth
+    private val bucket get() = db.storage.from(AVATAR_BUCKET)
+
+    private fun requireUser() =
+        auth.currentUserOrNull() ?: throw IllegalStateException("You must be signed in.")
 
     suspend fun load(): UserProfile {
-        val user = auth.currentUserOrNull()
-            ?: throw IllegalStateException("You must be signed in.")
+        val user = requireUser()
 
         val row = db.from("profiles")
             .select { filter { eq("id", user.id) } }
-            .decodeSingleOrNull<ProfileRow>()
+            .decodeSingleOrNull<ProfileReadRow>()
 
         return UserProfile(
             name = row?.name.orEmpty(),
             email = user.email.orEmpty(),
             phone = row?.phone.orEmpty(),
+            avatarPath = row?.avatarPath,
         )
     }
 
-    suspend fun save(name: String, email: String, phone: String): SaveResult {
-        val user = auth.currentUserOrNull()
-            ?: throw IllegalStateException("You must be signed in.")
+    /** Saves name and phone. The photo is left untouched. */
+    suspend fun save(name: String, phone: String): UserProfile {
+        val user = requireUser()
 
         db.from("profiles").upsert(
-            ProfileRow(user.id, name.trim(), phone.trim().ifBlank { null })
+            ProfileWriteRow(user.id, name.trim(), phone.trim().ifBlank { null })
         )
 
-        var change = EmailChange.NONE
-        val newEmail = email.trim()
-        if (!newEmail.equals(user.email.orEmpty(), ignoreCase = true)) {
-            auth.updateUser { this.email = newEmail }
-            val current = auth.currentUserOrNull()?.email.orEmpty()
-            change = if (current.equals(newEmail, ignoreCase = true)) EmailChange.UPDATED
-            else EmailChange.PENDING_CONFIRMATION
-        }
+        return UserProfile(name.trim(), user.email.orEmpty(), phone.trim())
+    }
 
-        val shownEmail = auth.currentUserOrNull()?.email ?: user.email.orEmpty()
-        return SaveResult(UserProfile(name.trim(), shownEmail, phone.trim()), change)
+    // ------------------------------------------------------------ Photo
+
+    /** Uploads the photo (replacing the old one) and returns its storage path. */
+    suspend fun saveAvatar(jpegBytes: ByteArray): String {
+        val user = requireUser()
+        val path = "${user.id}/avatar.jpg" // the folder name must be the user's id (security policy)
+
+        bucket.upload(path, jpegBytes) { upsert = true }
+        db.from("profiles").update(AvatarUpdate(path)) { filter { eq("id", user.id) } }
+        return path
+    }
+
+    suspend fun loadAvatar(path: String): ByteArray = bucket.downloadAuthenticated(path)
+
+    suspend fun removeAvatar(path: String) {
+        val user = requireUser()
+        bucket.delete(path)
+        db.from("profiles").update(AvatarUpdate(null)) { filter { eq("id", user.id) } }
     }
 }
