@@ -1,33 +1,37 @@
+
 package com.example.myfunds.ViewModels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Calculation.PlanSummary
 import com.example.myfunds.Calculation.PurchaseChecker
-import com.example.myfunds.Models.PurchaseCheckResult
-import com.example.myfunds.Repositories.PlanRepository
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
-import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Calculation.PurchaseTimingCalculator
 import com.example.myfunds.Calculation.PurchaseTimingResult
 import com.example.myfunds.Models.CategoryBudget
+import com.example.myfunds.Models.PurchaseCheckResult
 import com.example.myfunds.Repositories.BudgetRepositoryProvider
+import com.example.myfunds.Repositories.PlanRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
-class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel() {
+class CanIAffordItViewModel(
+    private val repository: PlanRepository
+) : ViewModel() {
 
     private val purchaseChecker = PurchaseChecker()
+    private val purchaseTimingCalculator = PurchaseTimingCalculator()
+    private val budgetRepository = BudgetRepositoryProvider.repository
 
-    // Item name entered by the user
     var itemName by mutableStateOf("")
         private set
 
-    // Purchase price entered by the user
     var price by mutableStateOf("")
         private set
 
@@ -35,80 +39,69 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
         private set
 
     var budgets by mutableStateOf<List<CategoryBudget>>(emptyList())
-        private  set
+        private set
 
-    // User's calculated financial summary
     var summary by mutableStateOf<PlanSummary?>(null)
         private set
 
-    // Result returned by PurchaseChecker
     var purchaseResult by mutableStateOf<PurchaseCheckResult?>(null)
         private set
 
-    // Indicates whether financial information is loading
-    var  isLoading by mutableStateOf(false)
-        private set
-
-    private val budgetRepository = BudgetRepositoryProvider.repository
-
-    private val purchaseTimingCalculator = PurchaseTimingCalculator()
-
     var timingResult by mutableStateOf<PurchaseTimingResult?>(null)
         private set
-    /**
-     * Updates the item name entered by the user.
-     * Clears the previous purchase result because the user has
-     * changed the information and needs to check the purchase again.
-     */
+
+    var isLoading by mutableStateOf(false)
+        private set
+
+    var loadingError by mutableStateOf<String?>(null)
+        private set
+
     fun onItemNameChange(value: String) {
         itemName = value
-        purchaseResult = null
-        timingResult = null
+        clearResults()
     }
 
-    /**
-     * Updates the purchase price entered by the user.
-     * Clears the previous purchase result because the user has
-     * changed the information and needs to check the purchase again.
-     */
     fun onPriceChange(value: String) {
         price = value
-        purchaseResult = null
-        timingResult = null
+        clearResults()
     }
 
     fun onCategoryChange(value: String) {
         categoryName = value
+        clearResults()
+    }
+
+    private fun clearResults() {
         purchaseResult = null
         timingResult = null
     }
 
     /**
-     * Retrieves the user's saved monthly plan and calculates their current financial summary.
-     * If no financial plan exists or loading fails, the summary
-     * and previous purchase result are cleared.
+     * Loads the monthly plan using the original working logic.
+     * Category budgets are loaded separately.
      */
     fun loadFinancialInformation() {
         viewModelScope.launch {
 
             isLoading = true
+            loadingError = null
 
             try {
-
-                // Retrieve the user's saved monthly plan
+                // Retrieve the saved monthly plan.
                 val plan = repository.getPlan()
 
-                budgets = budgetRepository.getBudgets()
-
-                // Check if a plan exists
                 if (plan == null) {
                     summary = null
-                    purchaseResult = null
-                    timingResult = null
+                    budgets = emptyList()
+                    clearResults()
+
+                    loadingError =
+                        "No saved monthly plan was found for your account."
+
                     return@launch
                 }
 
-                // Calculate the user's financial summary
+                // Preserve the original financial summary calculation.
                 summary = PlanCalculator.summarize(
                     plan = plan,
                     recordedSpending = 0.0,
@@ -117,51 +110,61 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
                     )
                 )
 
+                // Load category budgets independently.
+                budgets = budgetRepository.getBudgets()
+
+                clearResults()
+
+            } catch (e: CancellationException) {
+                throw e
+
             } catch (e: Exception) {
-
-                // Clear the summary if loading fails
                 summary = null
-                purchaseResult = null
-                timingResult = null
-            } finally {
+                budgets = emptyList()
+                clearResults()
 
-                // Stop loading regardless of the outcome
+                loadingError =
+                    "Could not load financial information: ${e.message ?: "Unknown error"}"
+
+            } finally {
                 isLoading = false
             }
         }
     }
 
     /**
-     * Checks whether the user can afford the entered purchase.
-     * Sends the item name, purchase price and financial summary
-     * to PurchaseChecker, then stores the returned result.
+     * Checks the purchase using the financial summary
+     * and the selected category's saved budget.
      */
     fun checkPurchase() {
 
-        if (isLoading) {
+        if (isLoading) return
+
+        if (summary == null) {
+            purchaseResult =
+                PurchaseCheckResult.MissingFinancialInformation
             return
         }
 
         purchaseResult = purchaseChecker.checkPurchase(
             itemName = itemName,
-            price =price,
+            price = price,
             categoryName = categoryName,
             summary = summary,
             budget = budgets
         )
 
-        val timeResult = purchaseResult
+        val result = purchaseResult
 
-        if(timeResult is PurchaseCheckResult.UnaffordableItem) {
-            timingResult = purchaseTimingCalculator.calculate(
-                purchasePrice =  timeResult.priceOfItem,
-                availableSpending = timeResult.availableSpending,
-                daysUntilPayday = summary?.daysUntilPayday?:1
-            )
-        }
-        else {
-            timingResult = null
-        }
+        timingResult =
+            if (result is PurchaseCheckResult.UnaffordableItem) {
+                purchaseTimingCalculator.calculate(
+                    purchasePrice = result.priceOfItem,
+                    availableSpending = result.availableSpending,
+                    daysUntilPayday = summary?.daysUntilPayday ?: 1
+                )
+            } else {
+                null
+            }
     }
-
 }

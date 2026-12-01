@@ -58,7 +58,7 @@ class PurchaseChecker {
             )
         }
 
-        if (summary === null || budget.isEmpty()) {
+        if (summary === null) {
             return PurchaseCheckResult.MissingFinancialInformation
         }
 
