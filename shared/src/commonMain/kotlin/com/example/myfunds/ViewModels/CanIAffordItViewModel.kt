@@ -13,8 +13,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import com.example.myfunds.Calculation.PlanCalculator
+import com.example.myfunds.Calculation.PurchaseTimingCalculator
+import com.example.myfunds.Calculation.PurchaseTimingResult
 import com.example.myfunds.Models.CategoryBudget
-import com.example.myfunds.Repositories.BudgetRepository
 import com.example.myfunds.Repositories.BudgetRepositoryProvider
 import kotlin.time.Clock
 
@@ -50,6 +51,10 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
 
     private val budgetRepository = BudgetRepositoryProvider.repository
 
+    private val purchaseTimingCalculator = PurchaseTimingCalculator()
+
+    var timingResult by mutableStateOf<PurchaseTimingResult?>(null)
+        private set
     /**
      * Updates the item name entered by the user.
      * Clears the previous purchase result because the user has
@@ -58,6 +63,7 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
     fun onItemNameChange(value: String) {
         itemName = value
         purchaseResult = null
+        timingResult = null
     }
 
     /**
@@ -68,11 +74,13 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
     fun onPriceChange(value: String) {
         price = value
         purchaseResult = null
+        timingResult = null
     }
 
     fun onCategoryChange(value: String) {
         categoryName = value
         purchaseResult = null
+        timingResult = null
     }
 
     /**
@@ -96,6 +104,7 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
                 if (plan == null) {
                     summary = null
                     purchaseResult = null
+                    timingResult = null
                     return@launch
                 }
 
@@ -113,7 +122,7 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
                 // Clear the summary if loading fails
                 summary = null
                 purchaseResult = null
-
+                timingResult = null
             } finally {
 
                 // Stop loading regardless of the outcome
@@ -140,6 +149,19 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
             summary = summary,
             budget = budgets
         )
+
+        val timeResult = purchaseResult
+
+        if(timeResult is PurchaseCheckResult.UnaffordableItem) {
+            timingResult = purchaseTimingCalculator.calculate(
+                purchasePrice =  timeResult.priceOfItem,
+                availableSpending = timeResult.availableSpending,
+                daysUntilPayday = summary?.daysUntilPayday?:1
+            )
+        }
+        else {
+            timingResult = null
+        }
     }
 
 }
