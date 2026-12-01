@@ -13,6 +13,9 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import com.example.myfunds.Calculation.PlanCalculator
+import com.example.myfunds.Models.CategoryBudget
+import com.example.myfunds.Repositories.BudgetRepository
+import com.example.myfunds.Repositories.BudgetRepositoryProvider
 import kotlin.time.Clock
 
 class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel() {
@@ -27,6 +30,12 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
     var price by mutableStateOf("")
         private set
 
+    var categoryName by mutableStateOf("")
+        private set
+
+    var budgets by mutableStateOf<List<CategoryBudget>>(emptyList())
+        private  set
+
     // User's calculated financial summary
     var summary by mutableStateOf<PlanSummary?>(null)
         private set
@@ -38,6 +47,8 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
     // Indicates whether financial information is loading
     var  isLoading by mutableStateOf(false)
         private set
+
+    private val budgetRepository = BudgetRepositoryProvider.repository
 
     /**
      * Updates the item name entered by the user.
@@ -59,6 +70,11 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
         purchaseResult = null
     }
 
+    fun onCategoryChange(value: String) {
+        categoryName = value
+        purchaseResult = null
+    }
+
     /**
      * Retrieves the user's saved monthly plan and calculates their current financial summary.
      * If no financial plan exists or loading fails, the summary
@@ -73,6 +89,8 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
 
                 // Retrieve the user's saved monthly plan
                 val plan = repository.getPlan()
+
+                budgets = budgetRepository.getBudgets()
 
                 // Check if a plan exists
                 if (plan == null) {
@@ -118,7 +136,9 @@ class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel(
         purchaseResult = purchaseChecker.checkPurchase(
             itemName = itemName,
             price =price,
-            summary = summary
+            categoryName = categoryName,
+            summary = summary,
+            budget = budgets
         )
     }
 
