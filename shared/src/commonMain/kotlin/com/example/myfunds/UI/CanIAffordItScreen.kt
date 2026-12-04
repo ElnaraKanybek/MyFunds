@@ -20,7 +20,6 @@ import com.example.myfunds.theme.MyFundsColors
 
 @Composable
 fun CanIAffordItScreen(
-    onAskAIAdvisor: (PurchaseCheckResult) -> Unit,
     viewModel: CanIAffordItViewModel = viewModel {
         CanIAffordItViewModel(PlanRepositoryProvider.repository)
     }
@@ -119,14 +118,14 @@ fun CanIAffordItScreen(
 
             is PurchaseCheckResult.CategoryBudgetExceed -> {
 
-                MessageCard(
-                    message = "This purchase exceeds your remaining budget for ${result.categoryName}.",
-                    backgroundColor = MyFundsColors.WarningBackground
+                CategoryBudgetResultCard(
+                    result = result
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 SmartAnalysisCard(result)
             }
-
             is PurchaseCheckResult.InvalidInput -> {
 
                 MessageCard(
