@@ -27,4 +27,13 @@ class ProfileValidatorTest {
         assertTrue(ProfileValidator.isValidPhone("514-555-0199"))
         assertEquals(1, ProfileValidator.validate("Alex", "12ab").size)
     }
+
+    @Test
+    fun imageLinkMustBeHttps() {
+        assertTrue(ProfileValidator.isValidImageUrl("https://example.com/me.jpg"))
+        assertFalse(ProfileValidator.isValidImageUrl("http://example.com/me.jpg"))
+        assertFalse(ProfileValidator.isValidImageUrl("example.com/me.jpg"))
+        assertFalse(ProfileValidator.isValidImageUrl("https://exa mple.com/me.jpg"))
+        assertFalse(ProfileValidator.isValidImageUrl(""))
+    }
 }

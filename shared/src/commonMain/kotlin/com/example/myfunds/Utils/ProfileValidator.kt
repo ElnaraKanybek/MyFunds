@@ -11,6 +11,12 @@ object ProfileValidator {
         return PHONE_CHARS.matches(p) && p.count { it.isDigit() } in 7..15
     }
 
+    /** The profile photo is loaded from a link: it must be a plain https address. */
+    fun isValidImageUrl(url: String): Boolean {
+        val u = url.trim()
+        return u.length in 12..500 && u.startsWith("https://") && u.none { it.isWhitespace() }
+    }
+
     fun validate(name: String, phone: String): List<String> {
         val errors = mutableListOf<String>()
         if (name.isBlank()) errors += "Name cannot be empty."

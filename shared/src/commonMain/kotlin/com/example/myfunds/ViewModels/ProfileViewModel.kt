@@ -3,19 +3,13 @@ package com.example.myfunds.ViewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfunds.Supabase.ProfileRepository
 import com.example.myfunds.Supabase.UserProfile
 import com.example.myfunds.Utils.ProfileValidator
-import io.github.vinceglb.filekit.FileKit
-import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.compressImage
-import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.decodeToImageBitmap
 
 class ProfileViewModel : ViewModel() {
 
@@ -30,15 +24,19 @@ class ProfileViewModel : ViewModel() {
     var profile by mutableStateOf(UserProfile("", "", ""))
         private set
 
-    /** The decoded profile photo, or null to show the initials. */
-    var avatar by mutableStateOf<ImageBitmap?>(null)
-        private set
-    var avatarBusy by mutableStateOf(false)
-        private set
-
     var nameField by mutableStateOf("")
         private set
     var phoneField by mutableStateOf("")
+        private set
+
+    // Profile photo (loaded from a link)
+    var avatarDialogOpen by mutableStateOf(false)
+        private set
+    var avatarUrlField by mutableStateOf("")
+        private set
+    var avatarError by mutableStateOf<String?>(null)
+        private set
+    var avatarBusy by mutableStateOf(false)
         private set
 
     var errors by mutableStateOf(listOf<String>())
@@ -46,14 +44,14 @@ class ProfileViewModel : ViewModel() {
     var message by mutableStateOf<String?>(null)
         private set
 
-    /** Loads name, email, phone and photo of the signed-in account. */
+    /** Loads name, email, phone and photo link of the signed-in account. */
     fun load() {
         loading = true
         editing = false
+        avatarDialogOpen = false
         errors = emptyList()
         message = null
         profile = UserProfile("", "", "")
-        avatar = null
         viewModelScope.launch {
             try {
                 profile = ProfileRepository.load()
@@ -63,72 +61,56 @@ class ProfileViewModel : ViewModel() {
                 errors = listOf("Could not load your profile: ${e.message ?: "unknown error"}")
             }
             loading = false
-
-            // The photo is loaded after the profile, so a slow or failed download never blocks the screen.
-            profile.avatarPath?.let { path ->
-                try {
-                    avatar = ProfileRepository.loadAvatar(path).decodeToImageBitmap()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    avatar = null
-                }
-            }
         }
     }
 
     // ------------------------------------------------------------ Photo
 
-    /** Resizes the picked image to a small JPEG, uploads it and shows it. */
-    fun onPhotoPicked(file: PlatformFile) {
-        if (avatarBusy) return
-        avatarBusy = true
-        errors = emptyList()
-        message = null
-        viewModelScope.launch {
-            try {
-                val original = file.readBytes()
-                val jpeg = FileKit.compressImage(
-                    bytes = original,
-                    quality = 80,
-                    maxWidth = 512,
-                    maxHeight = 512,
-                )
-                if (jpeg.size > MAX_AVATAR_BYTES) {
-                    errors = listOf("That photo is too large. Please choose a smaller one.")
-                    return@launch
-                }
-
-                val path = ProfileRepository.saveAvatar(jpeg)
-                avatar = jpeg.decodeToImageBitmap()
-                profile = profile.copy(avatarPath = path)
-                message = "Photo updated!"
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errors = listOf("Could not update your photo: ${e.message ?: "unknown error"}")
-            } finally {
-                avatarBusy = false
-            }
-        }
+    fun openAvatarDialog() {
+        avatarUrlField = profile.avatarUrl.orEmpty()
+        avatarError = null
+        avatarDialogOpen = true
     }
 
-    fun removePhoto() {
-        val path = profile.avatarPath ?: return
+    fun closeAvatarDialog() {
+        avatarDialogOpen = false
+        avatarError = null
+    }
+
+    fun onAvatarUrlChange(value: String) {
+        avatarUrlField = value
+        avatarError = null
+    }
+
+    fun saveAvatarUrl() {
+        val url = avatarUrlField.trim()
+        if (url.isEmpty()) {
+            avatarError = "Paste an image link, or tap Remove."
+            return
+        }
+        if (!ProfileValidator.isValidImageUrl(url)) {
+            avatarError = "Enter a valid link that starts with https://"
+            return
+        }
+        setAvatar(url)
+    }
+
+    fun removePhoto() = setAvatar(null)
+
+    private fun setAvatar(url: String?) {
         if (avatarBusy) return
         avatarBusy = true
-        errors = emptyList()
-        message = null
+        avatarError = null
         viewModelScope.launch {
             try {
-                ProfileRepository.removeAvatar(path)
-                avatar = null
-                profile = profile.copy(avatarPath = null)
-                message = "Photo removed."
+                ProfileRepository.saveAvatarUrl(url)
+                profile = profile.copy(avatarUrl = url)
+                avatarDialogOpen = false
+                message = if (url != null) "Photo updated!" else "Photo removed."
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                errors = listOf("Could not remove your photo: ${e.message ?: "unknown error"}")
+                avatarError = "Could not save the photo link: ${e.message ?: "unknown error"}"
             } finally {
                 avatarBusy = false
             }
@@ -163,7 +145,7 @@ class ProfileViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val saved = ProfileRepository.save(nameField, phoneField)
-                profile = saved.copy(avatarPath = profile.avatarPath)
+                profile = saved.copy(avatarUrl = profile.avatarUrl)
                 editing = false
                 message = "Profile saved!"
             } catch (e: CancellationException) {
@@ -174,9 +156,5 @@ class ProfileViewModel : ViewModel() {
                 saving = false
             }
         }
-    }
-
-    private companion object {
-        const val MAX_AVATAR_BYTES = 2_000_000 // the bucket accepts up to 2 MB
     }
 }

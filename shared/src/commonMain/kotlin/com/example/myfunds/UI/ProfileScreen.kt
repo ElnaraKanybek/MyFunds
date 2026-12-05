@@ -1,7 +1,6 @@
 package com.example.myfunds.UI
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +26,9 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -56,9 +56,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.SubcomposeAsyncImage
 import com.example.myfunds.ViewModels.ProfileViewModel
-import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import com.example.myfunds.theme.MyFundsColors
 
 @Composable
@@ -68,18 +67,13 @@ fun ProfileScreen(
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
 
-    // Opens the phone's gallery (or the file chooser on desktop and web).
-    val photoPicker = rememberFilePickerLauncher(type = FileKitType.Image) { file ->
-        if (file != null) viewModel.onPhotoPicked(file)
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MyFundsColors.White)
             .verticalScroll(rememberScrollState()),
     ) {
-        Header(viewModel, onPickPhoto = { photoPicker.launch() })
+        Header(viewModel)
 
         if (viewModel.loading) {
             Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
@@ -122,12 +116,14 @@ fun ProfileScreen(
             Spacer(Modifier.height(8.dp))
         }
     }
+
+    if (viewModel.avatarDialogOpen) AvatarDialog(viewModel)
 }
 
 // ---------------------------------------------------------------- Header
 
 @Composable
-private fun Header(viewModel: ProfileViewModel, onPickPhoto: () -> Unit) {
+private fun Header(viewModel: ProfileViewModel) {
     val profile = viewModel.profile
     Box(
         modifier = Modifier
@@ -148,34 +144,40 @@ private fun Header(viewModel: ProfileViewModel, onPickPhoto: () -> Unit) {
                         .size(96.dp)
                         .clip(CircleShape)
                         .background(MyFundsColors.Lavender)
-                        .clickable(onClick = onPickPhoto),
+                        .clickable(onClick = viewModel::openAvatarDialog),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val photo = viewModel.avatar
+                    val url = profile.avatarUrl
                     val initials = initialsOf(profile.name)
-                    when {
-                        photo != null -> Image(
-                            bitmap = photo,
+                    if (url != null) {
+                        // Downloads the picture from the link; shows the initials if it can't be loaded.
+                        SubcomposeAsyncImage(
+                            model = url,
                             contentDescription = "Profile photo",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
+                            loading = {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(color = MyFundsColors.Teal, modifier = Modifier.size(28.dp))
+                                }
+                            },
+                            error = {
+                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    AvatarFallback(initials)
+                                }
+                            },
                         )
-                        initials.isEmpty() ->
-                            Icon(Icons.Default.Person, contentDescription = null, tint = MyFundsColors.TextPrimary, modifier = Modifier.size(44.dp))
-                        else ->
-                            Text(initials, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MyFundsColors.TextPrimary)
-                    }
-                    if (viewModel.avatarBusy) {
-                        CircularProgressIndicator(color = MyFundsColors.Teal, modifier = Modifier.size(36.dp))
+                    } else {
+                        AvatarFallback(initials)
                     }
                 }
-                // Small camera badge: tap to choose a photo
+                // Small camera badge: tap to set the photo link
                 Box(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(MyFundsColors.Teal)
-                        .clickable(onClick = onPickPhoto),
+                        .clickable(onClick = viewModel::openAvatarDialog),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Default.PhotoCamera, contentDescription = "Change photo", tint = MyFundsColors.TextPrimary, modifier = Modifier.size(18.dp))
@@ -190,11 +192,6 @@ private fun Header(viewModel: ProfileViewModel, onPickPhoto: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Text(profile.email, color = MyFundsColors.TextSecondary)
-            if (viewModel.avatar != null && !viewModel.editing) {
-                TextButton(onClick = viewModel::removePhoto, enabled = !viewModel.avatarBusy) {
-                    Text("Remove photo", color = MyFundsColors.TextSecondary, fontWeight = FontWeight.SemiBold)
-                }
-            }
             if (!viewModel.editing && !viewModel.loading) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
@@ -212,6 +209,15 @@ private fun Header(viewModel: ProfileViewModel, onPickPhoto: () -> Unit) {
     }
 }
 
+@Composable
+private fun AvatarFallback(initials: String) {
+    if (initials.isEmpty()) {
+        Icon(Icons.Default.Person, contentDescription = null, tint = MyFundsColors.TextPrimary, modifier = Modifier.size(44.dp))
+    } else {
+        Text(initials, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MyFundsColors.TextPrimary)
+    }
+}
+
 /** "Alex Morgan" -> "AM", "Alex" -> "A", blank -> "". */
 private fun initialsOf(name: String): String =
     name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
@@ -226,6 +232,52 @@ private fun BoxScope.Blob(color: Color, size: Dp, alignment: Alignment, x: Dp, y
             .size(size)
             .clip(CircleShape)
             .background(color),
+    )
+}
+
+// ------------------------------------------------------------ Photo dialog
+
+@Composable
+private fun AvatarDialog(viewModel: ProfileViewModel) {
+    AlertDialog(
+        onDismissRequest = viewModel::closeAvatarDialog,
+        title = { Text("Profile photo", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Paste the link of an image. It must start with https://",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MyFundsColors.TextSecondary,
+                )
+                OutlinedTextField(
+                    value = viewModel.avatarUrlField,
+                    onValueChange = viewModel::onAvatarUrlChange,
+                    label = { Text("Image link") },
+                    singleLine = true,
+                    isError = viewModel.avatarError != null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                viewModel.avatarError?.let {
+                    Text(it, color = MyFundsColors.Error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = viewModel::saveAvatarUrl, enabled = !viewModel.avatarBusy) {
+                Text(if (viewModel.avatarBusy) "Saving..." else "Save", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            Row {
+                if (viewModel.profile.avatarUrl != null) {
+                    TextButton(onClick = viewModel::removePhoto, enabled = !viewModel.avatarBusy) {
+                        Text("Remove", color = MyFundsColors.Error)
+                    }
+                }
+                TextButton(onClick = viewModel::closeAvatarDialog) { Text("Cancel") }
+            }
+        },
     )
 }
 
