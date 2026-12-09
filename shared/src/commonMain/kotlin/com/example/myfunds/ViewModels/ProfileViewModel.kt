@@ -5,11 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.myfunds.Supabase.EmailChange
 import com.example.myfunds.Supabase.ProfileRepository
 import com.example.myfunds.Supabase.UserProfile
 import com.example.myfunds.Utils.ProfileValidator
-import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -22,15 +20,23 @@ class ProfileViewModel : ViewModel() {
     var editing by mutableStateOf(false)
         private set
 
-    /** The saved values shown in view mode. */
+    /** The saved values shown in view mode. The email is read-only. */
     var profile by mutableStateOf(UserProfile("", "", ""))
         private set
 
     var nameField by mutableStateOf("")
         private set
-    var emailField by mutableStateOf("")
-        private set
     var phoneField by mutableStateOf("")
+        private set
+
+    // Profile photo (loaded from a link)
+    var avatarDialogOpen by mutableStateOf(false)
+        private set
+    var avatarUrlField by mutableStateOf("")
+        private set
+    var avatarError by mutableStateOf<String?>(null)
+        private set
+    var avatarBusy by mutableStateOf(false)
         private set
 
     var errors by mutableStateOf(listOf<String>())
@@ -38,10 +44,11 @@ class ProfileViewModel : ViewModel() {
     var message by mutableStateOf<String?>(null)
         private set
 
-    /** Loads name, email and phone of the signed-in account. */
+    /** Loads name, email, phone and photo link of the signed-in account. */
     fun load() {
         loading = true
         editing = false
+        avatarDialogOpen = false
         errors = emptyList()
         message = null
         profile = UserProfile("", "", "")
@@ -57,9 +64,63 @@ class ProfileViewModel : ViewModel() {
         }
     }
 
+    // ------------------------------------------------------------ Photo
+
+    fun openAvatarDialog() {
+        avatarUrlField = profile.avatarUrl.orEmpty()
+        avatarError = null
+        avatarDialogOpen = true
+    }
+
+    fun closeAvatarDialog() {
+        avatarDialogOpen = false
+        avatarError = null
+    }
+
+    fun onAvatarUrlChange(value: String) {
+        avatarUrlField = value
+        avatarError = null
+    }
+
+    fun saveAvatarUrl() {
+        val url = avatarUrlField.trim()
+        if (url.isEmpty()) {
+            avatarError = "Paste an image link, or tap Remove."
+            return
+        }
+        if (!ProfileValidator.isValidImageUrl(url)) {
+            avatarError = "Enter a valid link that starts with https://"
+            return
+        }
+        setAvatar(url)
+    }
+
+    fun removePhoto() = setAvatar(null)
+
+    private fun setAvatar(url: String?) {
+        if (avatarBusy) return
+        avatarBusy = true
+        avatarError = null
+        viewModelScope.launch {
+            try {
+                ProfileRepository.saveAvatarUrl(url)
+                profile = profile.copy(avatarUrl = url)
+                avatarDialogOpen = false
+                message = if (url != null) "Photo updated!" else "Photo removed."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                avatarError = "Could not save the photo link: ${e.message ?: "unknown error"}"
+            } finally {
+                avatarBusy = false
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- Edit
+
     fun startEdit() {
         nameField = profile.name
-        emailField = profile.email
         phoneField = profile.phone
         errors = emptyList()
         message = null
@@ -72,30 +133,23 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun onNameChange(value: String) { nameField = value }
-    fun onEmailChange(value: String) { emailField = value }
     fun onPhoneChange(value: String) { phoneField = value }
 
     fun save() {
         if (saving) return
-        val problems = ProfileValidator.validate(nameField, emailField, phoneField)
+        val problems = ProfileValidator.validate(nameField, phoneField)
         if (problems.isNotEmpty()) { errors = problems; return }
 
         errors = emptyList()
         saving = true
         viewModelScope.launch {
             try {
-                val result = ProfileRepository.save(nameField, emailField, phoneField)
-                profile = result.profile
+                val saved = ProfileRepository.save(nameField, phoneField)
+                profile = saved.copy(avatarUrl = profile.avatarUrl)
                 editing = false
-                message = when (result.emailChange) {
-                    EmailChange.PENDING_CONFIRMATION ->
-                        "Profile saved. Check your new email to confirm the change."
-                    else -> "Profile saved!"
-                }
+                message = "Profile saved!"
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: RestException) {
-                errors = listOf("Could not save your changes. That email may already be in use.")
             } catch (e: Exception) {
                 errors = listOf("Could not save your changes: ${e.message ?: "unknown error"}")
             } finally {

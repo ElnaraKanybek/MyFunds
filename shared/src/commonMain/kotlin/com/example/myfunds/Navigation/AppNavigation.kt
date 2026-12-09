@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 
 import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
-import com.example.myfunds.UI.ProfileScreen
-import com.example.myfunds.UI.MonthlySetupScreen
+import com.example.myfunds.UI.profile.ProfileScreen
+import com.example.myfunds.UI.monthlysetup.MonthlySetupScreen
 import com.example.myfunds.UI.CanIAffordItScreen
 import com.example.myfunds.UI.DashboardScreen
 import com.example.myfunds.theme.MyFundsTheme
@@ -287,11 +287,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
-                            // SIGN OUT BUTTON
-
-                            TextButton(onClick = onSignOut) {
-                                Text("Sign out")
-                            }
                         }
                     }
                 }
