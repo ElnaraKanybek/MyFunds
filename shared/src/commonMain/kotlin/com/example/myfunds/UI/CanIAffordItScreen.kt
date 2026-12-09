@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.example.myfunds.Composables.*
@@ -17,22 +18,46 @@ import com.example.myfunds.Models.PurchaseCheckResult
 import com.example.myfunds.Repositories.PlanRepositoryProvider
 import com.example.myfunds.ViewModels.CanIAffordItViewModel
 import com.example.myfunds.theme.MyFundsColors
+import com.example.myfunds.Repositories.WishListRepositoryProvider
 
+/**
+ * Displays the Can I Afford It screen.
+ *
+ * This screen brings together the purchase form, available spending
+ * information, purchase results, smart financial analysis, purchase
+ * timing recommendations, and wishlist.
+ *
+ * It communicates with CanIAffordItViewModel to load financial and
+ * wishlist information, process purchase checks, and manage wishlist
+ * actions.
+ *
+ * The screen also resets the purchase form when it leaves composition.
+ *
+ * The original screen was refactored into smaller reusable Composable
+ * functions to improve organization, readability, and maintainability.
+ *
+ * AI Contribution: 30%.
+ * AI assistance was used to refactor the original screen and organize
+ * its UI elements into reusable Composable functions.
+ */
 @Composable
 fun CanIAffordItScreen(
     viewModel: CanIAffordItViewModel = viewModel {
-        CanIAffordItViewModel(PlanRepositoryProvider.repository)
+        CanIAffordItViewModel(PlanRepositoryProvider.repository, WishListRepositoryProvider.repository)
     }
 ) {
 
     LaunchedEffect(Unit) {
         viewModel.loadFinancialInformation()
+        viewModel.loadWishListInformation()
     }
 
-    // Wishlist state
-    val wishlistItems = remember {
-        mutableStateListOf<WishlistItem>()
+    DisposableEffect(viewModel) {
+        onDispose {
+            viewModel.resetForm()
+        }
     }
+
 
     Column(
         modifier = Modifier
@@ -97,7 +122,7 @@ fun CanIAffordItScreen(
                     result = result
                 )
 
-                SmartAnalysisCard(result)
+                viewModel.smartAnalysis?.let { analysis -> SmartAnalysisCard(analysis) }
             }
 
             is PurchaseCheckResult.UnaffordableItem -> {
@@ -113,7 +138,7 @@ fun CanIAffordItScreen(
                     )
                 }
 
-                SmartAnalysisCard(result)
+                viewModel.smartAnalysis?.let { analysis -> SmartAnalysisCard(analysis) }
             }
 
             is PurchaseCheckResult.CategoryBudgetExceed -> {
@@ -124,7 +149,7 @@ fun CanIAffordItScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                SmartAnalysisCard(result)
+                viewModel.smartAnalysis?.let { analysis -> SmartAnalysisCard(analysis) }
             }
             is PurchaseCheckResult.InvalidInput -> {
 
@@ -148,31 +173,21 @@ fun CanIAffordItScreen(
         // 3. WISHLIST
 
         WishlistCard(
-            items = wishlistItems,
+            items = viewModel.wishListItems,
             onAddToWishlist = {
                 val name = viewModel.itemName.trim()
                 val price = viewModel.price.toDoubleOrNull()
 
                 if (name.isNotBlank() && price != null && price > 0) {
-                    val alreadyExists = wishlistItems.any {
-                        it.name.equals(name, ignoreCase = true)
-                    }
-
-                    if (!alreadyExists) {
-                        wishlistItems.add(
-                            WishlistItem(
-                                name = name,
-                                price = price
-                            )
-                        )
-                    }
+                    viewModel.addToWishList(name, price)
                 }
             },
             onBought = { item ->
-                wishlistItems.remove(item)
-            }
+                viewModel.markAsBought(item)
+            },
+            isLoading = viewModel.isWishListLoading,
+            errorMessage = viewModel.wishListError
         )
-
         // DISCLAIMER
 
         Text(

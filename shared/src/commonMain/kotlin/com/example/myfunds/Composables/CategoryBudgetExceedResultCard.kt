@@ -15,6 +15,32 @@ import com.example.myfunds.Models.PurchaseCheckResult
 import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.theme.MyFundsColors
 
+/**
+ * Displays a warning when a purchase exceeds the user's remaining
+ * budget for a selected category.
+ *
+ * The card displays:
+ * - A warning icon and an "Over Category Budget" message.
+ * - The name of the affected budget category.
+ * - The item's price.
+ * - The user's available spending.
+ * - The amount by which the purchase exceeds the category budget.
+ *
+ * Monetary values are formatted using the formatMoney utility.
+ *
+ * @param result Contains the purchase price, available spending,
+ *               category name, and amount exceeding the category budget.
+ *
+ * AI Contribution: 20%.
+ * AI was used to extract and refactor the existing category budget
+ * warning UI from the original CanIAffordIt screen into a separate
+ * reusable Composable function.
+ *
+ * The original purchase result information and functionality were
+ * already implemented. AI assisted with code organization and
+ * separation of the UI component. No new business logic or
+ * financial calculations were introduced.
+ */
 @Composable
 fun CategoryBudgetResultCard(
     result: PurchaseCheckResult.CategoryBudgetExceed

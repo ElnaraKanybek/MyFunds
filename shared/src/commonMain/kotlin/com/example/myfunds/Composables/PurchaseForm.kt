@@ -13,7 +13,38 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.myfunds.Models.budgetCategories
 import com.example.myfunds.theme.MyFundsColors
-
+/**
+ * Displays the purchase form used in the Can I Afford It feature.
+ *
+ * The form allows users to enter:
+ * - The name of the item they want to purchase.
+ * - The purchase price.
+ * - An optional budget category selected from a dropdown menu.
+ *
+ * The component uses controlled input fields. Changes are passed
+ * back to the ViewModel through callback functions.
+ *
+ * The category dropdown displays the available budget categories
+ * and updates the selected category when the user makes a selection.
+ *
+ * @param itemName The current item name entered by the user.
+ * @param price The current purchase price entered by the user.
+ * @param categoryName The currently selected budget category.
+ * @param onItemNameChange Callback invoked when the item name changes.
+ * @param onPriceChange Callback invoked when the purchase price changes.
+ * @param onCategoryChange Callback invoked when a category is selected.
+ *
+ * AI Contribution: 30%.
+ * AI assisted with refactoring the original CanIAffordIt screen
+ * by extracting the purchase form into a separate reusable
+ * Composable function.
+ *
+ * The original purchase form functionality and input requirements
+ * were already part of the existing screen. AI assisted with
+ * reorganizing the UI, separating its components, and structuring
+ * the category dropdown. The purchase validation and financial
+ * calculations remain handled by the existing application logic.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PurchaseForm(
@@ -92,7 +123,7 @@ fun PurchaseForm(
             // Category
 
             Text(
-                text = "Category",
+                text = "Category (Optional)",
                 style = MaterialTheme.typography.titleSmall,
                 color = MyFundsColors.TextPrimary
             )

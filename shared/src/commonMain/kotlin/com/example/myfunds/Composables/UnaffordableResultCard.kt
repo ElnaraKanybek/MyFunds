@@ -13,6 +13,33 @@ import androidx.compose.ui.unit.dp
 import com.example.myfunds.Models.PurchaseCheckResult
 import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.theme.MyFundsColors
+/**
+ * Displays the result when a user cannot currently afford a selected purchase.
+ *
+ * The card presents:
+ * - A warning message indicating that the purchase is unaffordable.
+ * - The amount by which the purchase exceeds available spending.
+ * - The item's purchase price.
+ * - The user's available spending.
+ * - The total amount exceeding the available budget.
+ *
+ * The financial values are retrieved from the UnaffordableItem result
+ * and formatted using the formatMoney utility.
+ *
+ * @param result Contains the purchase price, available spending,
+ *               and amount exceeding the available budget.
+ *
+ * AI Contribution: 20%.
+ * AI assisted with extracting and refactoring the existing
+ * unaffordable purchase result UI from the original CanIAffordIt
+ * screen into a separate reusable Composable function.
+ *
+ * The original result information and purchase-checking functionality
+ * were already part of the existing implementation. AI primarily
+ * assisted with organizing the UI and separating it into a reusable
+ * component. No new purchase calculations or business logic were
+ * introduced through this refactoring.
+ */
 
 @Composable
 fun UnaffordableResultCard(

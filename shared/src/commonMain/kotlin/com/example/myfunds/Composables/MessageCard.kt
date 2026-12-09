@@ -12,6 +12,27 @@ import androidx.compose.ui.unit.dp
 import com.example.myfunds.theme.MyFundsColors
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Displays a message inside a styled card.
+ *
+ * This component is used to communicate information, warnings,
+ * validation messages, or other feedback to the user.
+ *
+ * The card displays the provided message using the application's
+ * primary text color and allows its background color to be
+ * customized depending on the type of message.
+ *
+ * @param message The text displayed inside the card.
+ * @param backgroundColor The background color used to distinguish
+ *                        different types of messages.
+ *
+ * AI Contribution: 15%.
+ * AI assisted with extracting the existing message UI from the
+ * original CanIAffordIt screen into a reusable Composable function.
+ * The message display and styling were based on the original
+ * implementation. AI primarily assisted with code organization
+ * and component separation.
+ */
 @Composable
 fun MessageCard(
     message: String,

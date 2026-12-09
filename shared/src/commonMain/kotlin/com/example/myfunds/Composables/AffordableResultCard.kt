@@ -14,6 +14,33 @@ import com.example.myfunds.Models.PurchaseCheckResult
 import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.theme.MyFundsColors
 
+/**
+ * Displays the result when a user can afford a selected purchase.
+ *
+ * This composable presents a success message and summarizes the
+ * purchase information, including:
+ * - The item's price.
+ * - The user's available spending.
+ * - The projected remaining budget after the purchase.
+ *
+ * The component uses the AffordableItem result to display the
+ * calculated financial values. Monetary amounts are formatted
+ * using the formatMoney utility.
+ *
+ * @param result Contains the purchase price, available spending,
+ * and projected remaining budget.
+ *
+ * AI Contribution: Approximately 30%.
+ * AI was used to refactor the original CanIAffordIt screen by
+ * extracting the existing affordable purchase result UI into
+ * a reusable Composable function.
+ *
+ * The original UI elements, displayed information, and purchase
+ * functionality were already present in the original screen.
+ * AI assisted with code organization and separation of UI
+ * components. No new purchase calculation or business logic
+ * was introduced through this refactoring.
+ */
 @Composable
 fun AffordableResultCard(
     result: PurchaseCheckResult.AffordableItem,

@@ -1,83 +1,53 @@
+
 package com.example.myfunds.Calculation
 
 import com.example.myfunds.Models.CategoryBudget
 import com.example.myfunds.Models.PurchaseCheckResult
-import com.example.myfunds.Calculation.BudgetCalculator
-import com.example.myfunds.Calculation.PlanFormParser
-import com.example.myfunds.Calculation.PlanSummary
 
 /**
- * Handles the validation and affordability checking of a potential purchase.
- * Uses the user's financial summary to determine whether a purchase
- * fits within their available spending without recording it as an expense.
+ * Handles validation and affordability checking of a potential purchase.
  */
 class PurchaseChecker {
 
-    /**
-     * Checks whether the user can afford a potential purchase.
-     *
-     * @param itemName The name of the item entered by the user.
-     * @param price The purchase price entered by the user.
-     * @param categoryName The name of the category
-     * @param summary The user's calculated financial summary.
-     * @param budget The budget of that specific category
-     *
-     * @return A PurchaseCheckResult indicating whether the purchase
-     * is affordable, unaffordable, invalid, or missing financial information.
-     */
     fun checkPurchase(
         itemName: String,
         price: String,
         categoryName: String,
         summary: PlanSummary?,
-        budget : List<CategoryBudget>
+        budget: List<CategoryBudget>
     ): PurchaseCheckResult {
+
+        // Validate item name
         if (itemName.isBlank()) {
             return PurchaseCheckResult.InvalidInput(
                 message = "Item name field cannot be empty."
             )
         }
 
+        // Validate price
         if (price.isBlank()) {
             return PurchaseCheckResult.InvalidInput(
                 message = "Price input field cannot be empty."
             )
         }
 
-        if (categoryName.isBlank()) {
+        val priceToPurchase = PlanFormParser.parseAmount(price)
+
+        if (priceToPurchase == null || priceToPurchase <= 0.0) {
             return PurchaseCheckResult.InvalidInput(
-                message = "Category name field cannot be empty."
+                message = "Please enter a valid price greater than zero."
             )
         }
 
-        val priceToPurchase = PlanFormParser.parseAmount((price))
-
-        if (priceToPurchase === null || priceToPurchase < 0.0) {
-            return PurchaseCheckResult.InvalidInput(
-                message = "Please enter a valid and a non-negative price."
-            )
-        }
-
-        if (summary === null) {
+        // Validate financial information
+        if (summary == null) {
             return PurchaseCheckResult.MissingFinancialInformation
         }
 
-        val selectedCategory = budget.find {
-            it.category.equals(categoryName, ignoreCase = true)
-        }
-
-        if (selectedCategory == null) {
-            return PurchaseCheckResult.InvalidInput(
-                message = "No budget was found for this category."
-            )
-        }
-
-        val categorySpendingRemaining = BudgetCalculator.remaining(selectedCategory)
-
         val availableSpending = summary.remainingBudget
 
+        // Check overall available spending first
         if (priceToPurchase > availableSpending) {
-
             return PurchaseCheckResult.UnaffordableItem(
                 itemName = itemName,
                 priceOfItem = priceToPurchase,
@@ -86,33 +56,61 @@ class PurchaseChecker {
             )
         }
 
-        if(priceToPurchase > categorySpendingRemaining) {
-            return PurchaseCheckResult.CategoryBudgetExceed(
-                itemName = itemName,
-                priceOfItem =  priceToPurchase,
-                availableSpending = availableSpending,
-                categoryName = selectedCategory.category,
-                amountOverCategoryBudget = priceToPurchase - categorySpendingRemaining
+        // Category checking is optional
+        val selectedCategory = if (categoryName.isNotBlank()) {
+            budget.find {
+                it.category.equals(categoryName, ignoreCase = true)
+            }
+        } else {
+            null
+        }
+
+        // If a category was selected, check that its budget exists
+        if (categoryName.isNotBlank() && selectedCategory == null) {
+            return PurchaseCheckResult.InvalidInput(
+                message = "No budget was found for this category."
             )
         }
 
+        // Check remaining category budget only when a category is selected
+        if (selectedCategory != null) {
+
+            val categorySpendingRemaining =
+                BudgetCalculator.remaining(selectedCategory)
+
+            if (priceToPurchase > categorySpendingRemaining) {
+                return PurchaseCheckResult.CategoryBudgetExceed(
+                    itemName = itemName,
+                    priceOfItem = priceToPurchase,
+                    availableSpending = availableSpending,
+                    categoryName = selectedCategory.category,
+                    amountOverCategoryBudget =
+                        priceToPurchase - categorySpendingRemaining
+                )
+            }
+        }
+
+        // Determine affordability status
         val status =
             if (priceToPurchase <= summary.safeToSpendToday) {
-            PurchaseCheckResult.Status.COMFORTABLE
-        }
-        else {
-            PurchaseCheckResult.Status.TIGHT
-        }
+                PurchaseCheckResult.Status.COMFORTABLE
+            } else {
+                PurchaseCheckResult.Status.TIGHT
+            }
+
+        // Calculate projected remaining spending
         val projectedRemaining = availableSpending - priceToPurchase
+
         return PurchaseCheckResult.AffordableItem(
             itemName = itemName,
             priceOfItem = priceToPurchase,
             availableSpending = availableSpending,
-            remainingBudget = projectedRemaining  ,
-            categoryName = selectedCategory.category,
-            categoryBudget = categorySpendingRemaining - priceToPurchase,
+            remainingBudget = projectedRemaining,
+            categoryName = selectedCategory?.category,
+            categoryBudget = selectedCategory?.let {
+                BudgetCalculator.remaining(it) - priceToPurchase
+            },
             status = status
-
         )
     }
 }

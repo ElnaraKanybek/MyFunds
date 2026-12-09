@@ -426,14 +426,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             Text("Back")
                         }
 
-                        CanIAffordItScreen(
-                            onAskAIAdvisor = { result ->
-
-                                // AI Purchase Checker navigation
-                                // will be connected when that screen is implemented.
-
-                            }
-                        )
+                        CanIAffordItScreen()
                     }
                 }
             }

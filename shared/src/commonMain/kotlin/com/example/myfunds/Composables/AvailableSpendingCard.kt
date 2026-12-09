@@ -13,6 +13,33 @@ import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.ViewModels.CanIAffordItViewModel
 import com.example.myfunds.theme.MyFundsColors
 
+/**
+ * Displays the user's currently available spending based on their
+ * saved monthly financial plan.
+ *
+ * The card displays:
+ * - A wallet icon and Available Spending title.
+ * - A loading indicator while financial information is being retrieved.
+ * - The remaining budget when financial information is available.
+ * - A "Not available" message when no financial summary exists.
+ *
+ * The remaining budget is retrieved from the ViewModel's financial
+ * summary and formatted using the formatMoney utility.
+ *
+ * @param viewModel Provides the financial summary and loading state
+ *                  required to display the available spending.
+ *
+ * AI Contribution: 30%.
+ * AI was used to refactor the original CanIAffordIt screen by
+ * extracting the available spending UI into a separate reusable
+ * Composable function.
+ *
+ * The original UI elements, financial information, and display
+ * functionality were already present in the original screen.
+ * AI assisted with organizing and separating the existing code
+ * into a reusable component. No new financial calculations or
+ * business logic were introduced through this refactoring.
+ */
 @Composable
 fun AvailableSpendingCard(
     viewModel: CanIAffordItViewModel
