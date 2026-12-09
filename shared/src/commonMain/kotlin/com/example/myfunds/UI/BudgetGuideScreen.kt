@@ -27,6 +27,8 @@ import myfunds.shared.generated.resources.emergency_fund
 import org.jetbrains.compose.resources.painterResource
 import com.example.myfunds.Composables.GuideCard
 import com.example.myfunds.theme.MyFundsColors
+import androidx.compose.material3.Button
+import rememberResultResponder
 
 
 /**
@@ -54,15 +56,17 @@ import com.example.myfunds.theme.MyFundsColors
  * Ai also assisted with generating the unique icons for the budgeting guide.
  */
 
-@Composable
-fun BudgetingGuideScreen() {
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+@Composable
+    fun BudgetingGuideScreen(
     ) {
+        val sendResultAndClose = rememberResultResponder()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
 
         // SCREEN HEADER
 
@@ -180,6 +184,16 @@ fun BudgetingGuideScreen() {
             backgroundColor = MyFundsColors.TealLight
         )
 
-        Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    sendResultAndClose("Budgeting Guide opened successfully!")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Return to MyFunds Launcher")
+            }
+        }
     }
-}
+
