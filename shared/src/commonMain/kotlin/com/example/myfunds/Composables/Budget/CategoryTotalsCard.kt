@@ -1,0 +1,48 @@
+package com.example.myfunds.Composables.Budget
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.myfunds.Utils.formatMoney
+
+// Top card: flexible spending and how much of it is assigned to categories
+@Composable
+fun CategoryTotalsCard(flexibleSpending: Double, totalBudgeted: Double) {
+    val textColor = MaterialTheme.colorScheme.onTertiary
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.tertiary, RoundedCornerShape(20.dp))
+            .padding(18.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Flexible spending", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+            Text(
+                "Estimate",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSecondary,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+        }
+        Text(formatMoney(flexibleSpending), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = textColor)
+        Text("${formatMoney(totalBudgeted)} of ${formatMoney(flexibleSpending)} assigned to categories", fontSize = 12.sp, color = textColor)
+    }
+}
