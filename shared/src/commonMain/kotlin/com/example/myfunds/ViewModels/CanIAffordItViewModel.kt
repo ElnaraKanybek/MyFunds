@@ -1,125 +1,301 @@
+
 package com.example.myfunds.ViewModels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Calculation.PlanSummary
 import com.example.myfunds.Calculation.PurchaseChecker
+import com.example.myfunds.Calculation.PurchaseTimingCalculator
+import com.example.myfunds.Calculation.PurchaseTimingResult
+import com.example.myfunds.Calculation.BudgetCalculator
+import com.example.myfunds.Calculation.AI.SmartFinancialEngine
+import com.example.myfunds.Models.AI.FinancialSnapshot
+import com.example.myfunds.Models.AI.SmartAnalysisResult
+import com.example.myfunds.Models.CategoryBudget
 import com.example.myfunds.Models.PurchaseCheckResult
+import com.example.myfunds.Models.WishlistItem
+import com.example.myfunds.Repositories.BudgetRepositoryProvider
 import com.example.myfunds.Repositories.PlanRepository
-import androidx.lifecycle.viewModelScope
+import com.example.myfunds.Repositories.WishListRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import com.example.myfunds.Calculation.PlanCalculator
 import kotlin.time.Clock
 
-class CanIAffordItViewModel(private val repository: PlanRepository) : ViewModel() {
+/**
+ * Manages the state and operations of the Can I Afford It screen.
+ *
+ * This ViewModel handles purchase information, financial summaries,
+ * category budgets, purchase results, purchase timing recommendations,
+ * smart financial analysis, and wishlist operations.
+ *
+ * It communicates with the repositories to retrieve and save user data
+ * and uses the existing calculation classes to evaluate purchases and
+ * determine whether an item is affordable.
+ *
+ * The SmartFinancialEngine analyzes a FinancialSnapshot containing
+ * the user's financial summary, category budgets, and purchase result.
+ * Its analysis is stored in smartAnalysis for the screen to display.
+ *
+ * AI assistance was used to connect the intelligence engine to the
+ * ViewModel and implement the financial and wishlist loading functions.
+ *
+ * AI Contribution: 30%.
+ * The original purchase-checking and calculation logic was retained.
+ */
+
+class CanIAffordItViewModel(
+    private val repository: PlanRepository,
+    private val wishListRepository: WishListRepository
+) : ViewModel() {
 
     private val purchaseChecker = PurchaseChecker()
+    private val purchaseTimingCalculator = PurchaseTimingCalculator()
+    private val smartFinancialEngine = SmartFinancialEngine()
+    private val budgetRepository = BudgetRepositoryProvider.repository
 
-    // Item name entered by the user
     var itemName by mutableStateOf("")
         private set
 
-    // Purchase price entered by the user
     var price by mutableStateOf("")
         private set
 
-    // User's calculated financial summary
+    var categoryName by mutableStateOf("")
+        private set
+
+    var budgets by mutableStateOf<List<CategoryBudget>>(emptyList())
+        private set
+
     var summary by mutableStateOf<PlanSummary?>(null)
         private set
 
-    // Result returned by PurchaseChecker
     var purchaseResult by mutableStateOf<PurchaseCheckResult?>(null)
         private set
 
-    // Indicates whether financial information is loading
-    var  isLoading by mutableStateOf(false)
+    var timingResult by mutableStateOf<PurchaseTimingResult?>(null)
         private set
 
-    /**
-     * Updates the item name entered by the user.
-     * Clears the previous purchase result because the user has
-     * changed the information and needs to check the purchase again.
-     */
+    var wishListItems by mutableStateOf<List<WishlistItem>>(emptyList())
+        private set
+
+    var isWishListLoading by mutableStateOf(false)
+        private set
+    var wishListError by mutableStateOf<String?>(null)
+
+    var smartAnalysis by mutableStateOf<SmartAnalysisResult?>(null)
+        private set
+
+    var isLoading by mutableStateOf(false)
+        private set
+
+    var loadingError by mutableStateOf<String?>(null)
+        private set
+
     fun onItemNameChange(value: String) {
         itemName = value
-        purchaseResult = null
+        clearResults()
     }
 
-    /**
-     * Updates the purchase price entered by the user.
-     * Clears the previous purchase result because the user has
-     * changed the information and needs to check the purchase again.
-     */
     fun onPriceChange(value: String) {
         price = value
+        clearResults()
+    }
+
+    fun onCategoryChange(value: String) {
+        categoryName = value
+        clearResults()
+    }
+
+    private fun clearResults() {
         purchaseResult = null
+        timingResult = null
+        smartAnalysis = null
     }
 
     /**
-     * Retrieves the user's saved monthly plan and calculates their current financial summary.
-     * If no financial plan exists or loading fails, the summary
-     * and previous purchase result are cleared.
+     * Loads the monthly plan using the original working logic.
+     * Category budgets are loaded separately.
      */
     fun loadFinancialInformation() {
         viewModelScope.launch {
 
             isLoading = true
+            loadingError = null
 
             try {
-
-                // Retrieve the user's saved monthly plan
+                // Retrieve the saved monthly plan.
                 val plan = repository.getPlan()
 
-                // Check if a plan exists
                 if (plan == null) {
                     summary = null
-                    purchaseResult = null
+                    budgets = emptyList()
+                    clearResults()
+
+                    loadingError =
+                        "No saved monthly plan was found for your account."
+
                     return@launch
                 }
 
-                // Calculate the user's financial summary
+                // Load category budgets first so the plan summary uses actual recorded spending.
+                budgets = budgetRepository.getBudgets()
+
                 summary = PlanCalculator.summarize(
                     plan = plan,
-                    recordedSpending = 0.0,
-                    today = Clock.System.todayIn(
-                        TimeZone.currentSystemDefault()
-                    )
+                    recordedSpending = BudgetCalculator.totalSpent(budgets),
+                    today = Clock.System.todayIn(TimeZone.currentSystemDefault())
                 )
 
-            } catch (e: Exception) {
+                clearResults()
 
-                // Clear the summary if loading fails
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
                 summary = null
-                purchaseResult = null
+                budgets = emptyList()
+                clearResults()
+
+                loadingError =
+                    "Could not load financial information: ${e.message ?: "Unknown error"}"
 
             } finally {
-
-                // Stop loading regardless of the outcome
                 isLoading = false
             }
         }
     }
 
+
+    fun loadWishListInformation() {
+        viewModelScope.launch {
+            isWishListLoading = true
+            wishListError = null
+
+            try {
+                wishListItems = wishListRepository.getWishListItems()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                wishListError = "Could not load wishlist: ${e.message}"
+            } finally {
+                isWishListLoading = false
+            }
+        }
+    }
+
+
+    fun addToWishList(name: String, price: Double) {
+        val normalizedName = name.trim()
+
+        if (normalizedName.isBlank() || price <= 0) return
+
+        viewModelScope.launch {
+            wishListError = null
+
+            try {
+                val alreadyExists = wishListItems.any {
+                    it.name.equals(normalizedName, ignoreCase = true)
+                }
+
+                if (!alreadyExists) {
+                    val updatedItems = wishListItems + WishlistItem(
+                        name = normalizedName,
+                        price = price
+                    )
+
+                    wishListRepository.saveWishList(updatedItems)
+                    wishListItems = updatedItems
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                wishListError = "Could not save wishlist item: ${e.message}"
+            }
+        }
+    }
+
+    fun markAsBought(item: WishlistItem) {
+        viewModelScope.launch {
+            wishListError = null
+
+            try {
+                val updatedItems = wishListItems.filterNot {
+                    it == item
+                }
+
+                wishListRepository.saveWishList(updatedItems)
+                wishListItems = updatedItems
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                wishListError = "Could not remove wishlist item: ${e.message}"
+            }
+        }
+    }
+
     /**
-     * Checks whether the user can afford the entered purchase.
-     * Sends the item name, purchase price and financial summary
-     * to PurchaseChecker, then stores the returned result.
+     * Checks the purchase using the financial summary
+     * and the selected category's saved budget.
      */
     fun checkPurchase() {
 
-        if (isLoading) {
+        if (isLoading) return
+
+        if (summary == null) {
+            purchaseResult = PurchaseCheckResult.MissingFinancialInformation
+            timingResult = null
+            smartAnalysis = null
             return
         }
 
         purchaseResult = purchaseChecker.checkPurchase(
             itemName = itemName,
-            price =price,
-            summary = summary
+            price = price,
+            categoryName = categoryName,
+            summary = summary,
+            budget = budgets
         )
+
+        val result = purchaseResult
+
+        timingResult =
+            if (result is PurchaseCheckResult.UnaffordableItem) {
+                purchaseTimingCalculator.calculate(
+                    purchasePrice = result.priceOfItem,
+                    availableSpending = result.availableSpending,
+                    daysUntilPayday = summary?.daysUntilPayday ?: 1
+                )
+            } else null
+
+        val currentSummary = summary
+        if (currentSummary != null && result != null &&
+            result !is PurchaseCheckResult.InvalidInput &&
+            result != PurchaseCheckResult.MissingFinancialInformation
+        ) {
+            smartAnalysis = smartFinancialEngine.analyze(
+                FinancialSnapshot(
+                    summary = currentSummary,
+                    budgets = budgets,
+                    purchase = result
+                )
+            )
+        } else {
+            smartAnalysis = null
+        }
+    }
+
+
+    fun resetForm() {
+        itemName = ""
+        price = ""
+        categoryName = ""
+        clearResults()
     }
 
 }
+
