@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,29 +23,28 @@ import androidx.compose.ui.unit.dp
 import com.example.myfunds.Models.challengeDurations
 import com.example.myfunds.theme.MyFundsColors
 
-/** 7 / 14 / 30 day tabs. Locked (greyed out) while a challenge is running. */
+/** 7 / 14 / 30 day pill tabs. Locked while a challenge is running. */
 @Composable
 fun DurationTabs(selected: Int, locked: Boolean, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         challengeDurations.forEach { days ->
             val isSelected = days == selected
             Surface(
                 onClick = { onSelect(days) },
                 enabled = !locked,
-                shape = MaterialTheme.shapes.medium,
-                color = when {
-                    isSelected -> MyFundsColors.Teal
-                    locked -> MyFundsColors.SurfaceVariant
-                    else -> MyFundsColors.White
-                },
-                border = BorderStroke(1.dp, if (isSelected) MyFundsColors.TealDark else MyFundsColors.Border),
-                modifier = Modifier.weight(1f).height(40.dp),
+                shape = RoundedCornerShape(50),
+                color = if (isSelected) MyFundsColors.Lavender else MyFundsColors.White,
+                border = BorderStroke(
+                    if (isSelected) 2.dp else 1.dp,
+                    if (isSelected) MyFundsColors.Teal else MyFundsColors.Border,
+                ),
+                modifier = Modifier.weight(1f).height(44.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         "$days days",
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (locked && !isSelected) MyFundsColors.TextDisabled else MyFundsColors.TextPrimary,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                        color = if (isSelected) MyFundsColors.TextPrimary else MyFundsColors.TextSecondary,
                     )
                 }
             }

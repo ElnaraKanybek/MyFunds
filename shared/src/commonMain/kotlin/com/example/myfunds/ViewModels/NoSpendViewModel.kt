@@ -76,7 +76,8 @@ class NoSpendViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Could not load your challenge: ${e.message ?: "unknown error"}"
+                println("NoSpend error: ${e.message}")
+                error = "Couldn't load your challenge. Check your connection and try again."
             } finally {
                 loading = false
             }
@@ -99,7 +100,8 @@ class NoSpendViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Could not start the challenge: ${e.message ?: "unknown error"}"
+                println("NoSpend error: ${e.message}")
+                error = "Couldn't start the challenge. Try again."
             } finally {
                 busy = false
             }
@@ -131,7 +133,8 @@ class NoSpendViewModel : ViewModel() {
             } catch (e: DayAlreadyMarkedException) {
                 error = "Today is already marked."
             } catch (e: Exception) {
-                error = "Could not save today: ${e.message ?: "unknown error"}"
+                println("NoSpend error: ${e.message}")
+                error = "Couldn't save today. Try again."
             } finally {
                 busy = false
             }
@@ -150,7 +153,7 @@ class NoSpendViewModel : ViewModel() {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            error = "Could not save your badge: ${e.message ?: "unknown error"}"
+            error = "Couldn't save your badge. It will be added next time."
         }
     }
 
@@ -179,11 +182,11 @@ class NoSpendViewModel : ViewModel() {
                 NoSpendRepository.close(current.id, completed = false)
                 challenge = null
                 endDialogOpen = false
-                message = "Challenge ended. You can start a new one any time."
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Could not end the challenge: ${e.message ?: "unknown error"}"
+                println("NoSpend error: ${e.message}")
+                error = "Couldn't end the challenge. Try again."
             } finally {
                 busy = false
             }

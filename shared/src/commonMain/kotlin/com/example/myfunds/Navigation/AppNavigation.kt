@@ -244,21 +244,11 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                 "noSpend" -> {
 
-                    Column(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-
-                        Button(
-                            onClick = {
-                                currentScreen = "home"
-                            },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text("Back")
+                    NoSpendChallengeScreen(
+                        onBack = {
+                            currentScreen = "home"
                         }
-
-                        NoSpendChallengeScreen()
-                    }
+                    )
                 }
 
                 // ==================================
