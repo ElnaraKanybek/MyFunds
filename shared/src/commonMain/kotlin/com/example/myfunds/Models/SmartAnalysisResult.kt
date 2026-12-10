@@ -52,6 +52,8 @@ package com.example.myfunds.Models.AI
  * They define the structure used to organize and transfer
  * financial analysis results between the SmartFinancialEngine
  * and the user interface.
+ *
+ * By:Youana
  */
 enum class RiskLevel { LOW, MODERATE, HIGH }
 enum class RecommendationPriority { HIGH, MEDIUM, LOW }

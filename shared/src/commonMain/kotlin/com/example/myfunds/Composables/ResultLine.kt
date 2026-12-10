@@ -32,6 +32,8 @@ import com.example.myfunds.theme.MyFundsColors
  * the original CanIAffordIt screen into a reusable Composable.
  * The original display structure and functionality were retained.
  * AI primarily assisted with code organization and reusability.
+ *
+ * By:Youana
  */
 @Composable
 fun ResultLine(

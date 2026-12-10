@@ -39,6 +39,8 @@ import com.example.myfunds.Repositories.WishListRepositoryProvider
  * AI Contribution: 30%.
  * AI assistance was used to refactor the original screen and organize
  * its UI elements into reusable Composable functions.
+ *
+ * By:Youana
  */
 @Composable
 fun CanIAffordItScreen(

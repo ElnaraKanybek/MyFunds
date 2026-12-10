@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.myfunds.Calculation.PurchaseTimingResult
+import com.example.myfunds.Models.PurchaseTimingResult
 import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.theme.MyFundsColors
 
@@ -42,6 +42,8 @@ import com.example.myfunds.theme.MyFundsColors
  * values were already part of the existing feature. AI assisted
  * with separating and structuring the UI. The savings calculations
  * remain handled by the existing calculation logic.
+ *
+ * By:Youana
  */
 @Composable
 fun PurchaseTimingCard(

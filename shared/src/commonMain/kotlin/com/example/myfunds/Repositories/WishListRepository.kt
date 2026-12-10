@@ -14,6 +14,8 @@ import com.example.myfunds.Supabase.SupabaseWishlistRepository
  *
  * AI Contribution: 0%.
  * This interface and provider were implemented without AI assistance.
+ *
+ * By:Youana
  */
 interface WishListRepository{
     suspend fun  getWishListItems() : List<WishlistItem>

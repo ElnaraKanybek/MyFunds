@@ -13,6 +13,8 @@ package com.example.myfunds.Models
  *
  * AI Contribution: 0%.
  * This data class was originally implemented without AI assistance.
+ *
+ * By:Youana
  */
 data class WishlistItem(
     val name: String,

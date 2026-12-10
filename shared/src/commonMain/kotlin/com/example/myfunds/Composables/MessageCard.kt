@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
  * The message display and styling were based on the original
  * implementation. AI primarily assisted with code organization
  * and component separation.
+ *
+ *
+ * By: Youana
  */
 @Composable
 fun MessageCard(

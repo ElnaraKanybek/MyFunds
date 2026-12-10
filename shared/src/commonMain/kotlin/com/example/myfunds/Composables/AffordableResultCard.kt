@@ -35,6 +35,8 @@ import com.example.myfunds.theme.MyFundsColors
  * extracting the existing affordable purchase result UI into
  * a reusable Composable function.
  *
+ * By: Youana
+ *
  * The original UI elements, displayed information, and purchase
  * functionality were already present in the original screen.
  * AI assisted with code organization and separation of UI

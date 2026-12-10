@@ -4,7 +4,8 @@ import com.example.myfunds.Models.AI.FinancialSnapshot
 import com.example.myfunds.Models.AI.GoalPrediction
 import com.example.myfunds.Models.AI.GoalStatus
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 class GoalPredictionEngine {
     fun predict(snapshot: FinancialSnapshot): GoalPrediction {

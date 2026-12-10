@@ -4,7 +4,8 @@ import com.example.myfunds.Calculation.BudgetCalculator
 import com.example.myfunds.Models.AI.FinancialSnapshot
 import com.example.myfunds.Models.AI.SpendingPattern
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 class SpendingPatternAnalyzer {
     fun analyze(snapshot: FinancialSnapshot): SpendingPattern {

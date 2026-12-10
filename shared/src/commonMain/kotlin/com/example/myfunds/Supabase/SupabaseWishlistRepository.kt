@@ -22,6 +22,8 @@ import kotlinx.serialization.Serializable
  * AI Contribution: 100%.
  * AI assistance was used to generate and structure the Supabase
  * database integration and serialization logic.
+ *
+ * By:Youana
  */
 @Serializable
 private data class WishlistRow(

@@ -3,7 +3,8 @@ package com.example.myfunds.Calculation.AI
 import com.example.myfunds.Models.AI.FinancialSnapshot
 import com.example.myfunds.Models.AI.SmartAnalysisResult
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 /** Deterministic, local decision engine. It does not call an external AI service. */
 class SmartFinancialEngine(

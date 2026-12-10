@@ -5,7 +5,8 @@ import com.example.myfunds.Models.AI.FinancialRisk
 import com.example.myfunds.Models.AI.RiskLevel
 import com.example.myfunds.Models.PurchaseCheckResult
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 class FinancialRiskDetector {
     fun detect(snapshot: FinancialSnapshot): FinancialRisk {

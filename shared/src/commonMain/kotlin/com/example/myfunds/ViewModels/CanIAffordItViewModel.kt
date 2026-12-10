@@ -10,7 +10,7 @@ import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Calculation.PlanSummary
 import com.example.myfunds.Calculation.PurchaseChecker
 import com.example.myfunds.Calculation.PurchaseTimingCalculator
-import com.example.myfunds.Calculation.PurchaseTimingResult
+import com.example.myfunds.Models.PurchaseTimingResult
 import com.example.myfunds.Calculation.BudgetCalculator
 import com.example.myfunds.Calculation.AI.SmartFinancialEngine
 import com.example.myfunds.Models.AI.FinancialSnapshot
@@ -47,6 +47,8 @@ import kotlin.time.Clock
  *
  * AI Contribution: 30%.
  * The original purchase-checking and calculation logic was retained.
+ *
+ * By:Youana
  */
 
 class CanIAffordItViewModel(

@@ -37,6 +37,8 @@ package com.example.myfunds.Models
  *
  * The sealed class allows the application to handle each
  * purchase-checking result separately.
+ *
+ * By:Youana
  */
 sealed class PurchaseCheckResult {
 

@@ -51,6 +51,8 @@ import com.example.myfunds.theme.MyFundsColors
  *
  * AI assistance was used in developing the presentation structure
  * and organizing the analysis sections.
+ *
+ * By:Youana
  */
 @Composable
 fun SmartAnalysisCard(analysis: SmartAnalysisResult) {

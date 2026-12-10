@@ -53,7 +53,9 @@ import rememberResultResponder
  * AI Contribution: 30%.
  * AI assistance was used to refactor the original screen,
  * shorten the descriptions, and add the three new guide topics.
- * Ai also assisted with generating the unique icons for the budgeting guide.
+ * AI also assisted with generating the unique icons for the budgeting guide.
+ *
+ * By:Youana
  */
 
 

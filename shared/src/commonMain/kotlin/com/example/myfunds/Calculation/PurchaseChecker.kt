@@ -6,6 +6,25 @@ import com.example.myfunds.Models.PurchaseCheckResult
 
 /**
  * Handles validation and affordability checking of a potential purchase.
+ *
+ * Validates the item name and price, verifies that financial information
+ * is available, and checks whether the purchase fits within the user's
+ * remaining overall budget.
+ *
+ * If a spending category is selected, it also checks the remaining
+ * budget for that category.
+ *
+ * Returns the appropriate PurchaseCheckResult, indicating whether
+ * the purchase is affordable, unaffordable, exceeds the category budget,
+ * or contains invalid input.
+ *
+ * For affordable purchases, determines whether the purchase is
+ * comfortable or tight based on the user's safe-to-spend-today amount.
+ *
+ * By: Youana
+ *
+ * AI Contribution: 0%.
+ * This class was implemented without AI assistance.
  */
 class PurchaseChecker {
 

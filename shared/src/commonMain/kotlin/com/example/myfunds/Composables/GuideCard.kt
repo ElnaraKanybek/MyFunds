@@ -46,6 +46,8 @@ import com.example.myfunds.theme.MyFundsColors
  * a reusable Composable function and improving code structure.
  * The card's purpose, displayed content, and visual elements
  * were part of the original implementation.
+ *
+ * By: Youana
  */
 @Composable
 

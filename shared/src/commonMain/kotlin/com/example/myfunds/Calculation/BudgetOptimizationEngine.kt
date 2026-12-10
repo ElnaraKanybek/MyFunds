@@ -5,7 +5,8 @@ import com.example.myfunds.Models.AI.BudgetTransferSuggestion
 import com.example.myfunds.Models.AI.FinancialSnapshot
 import com.example.myfunds.Models.PurchaseCheckResult
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 /** Produces suggestions only; it never changes or saves the user's budget. */
 class BudgetOptimizationEngine {

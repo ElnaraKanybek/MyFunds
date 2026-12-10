@@ -6,7 +6,8 @@ import com.example.myfunds.Models.AI.RecommendationPriority
 import com.example.myfunds.Models.AI.SmartRecommendation
 import com.example.myfunds.Models.PurchaseCheckResult
 
-/** This file is AI-generated. (AI-Level-Up)*/
+/** This file is AI-generated. (AI-Level-Up)
+ * By: Youana*/
 
 class RecommendationEngine {
     fun recommend(snapshot: FinancialSnapshot, risk: FinancialRisk): SmartRecommendation {

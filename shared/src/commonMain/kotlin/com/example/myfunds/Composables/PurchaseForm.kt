@@ -39,6 +39,8 @@ import com.example.myfunds.theme.MyFundsColors
  * by extracting the purchase form into a separate reusable
  * Composable function.
  *
+ * By: Youana
+ *
  * The original purchase form functionality and input requirements
  * were already part of the existing screen. AI assisted with
  * reorganizing the UI, separating its components, and structuring

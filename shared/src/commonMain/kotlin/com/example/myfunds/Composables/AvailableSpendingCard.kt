@@ -34,6 +34,8 @@ import com.example.myfunds.theme.MyFundsColors
  * extracting the available spending UI into a separate reusable
  * Composable function.
  *
+ * By: Youana
+ *
  * The original UI elements, financial information, and display
  * functionality were already present in the original screen.
  * AI assisted with organizing and separating the existing code

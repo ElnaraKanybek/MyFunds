@@ -39,6 +39,8 @@ import com.example.myfunds.theme.MyFundsColors
  * assisted with organizing the UI and separating it into a reusable
  * component. No new purchase calculations or business logic were
  * introduced through this refactoring.
+ *
+ * By:Youana
  */
 
 @Composable

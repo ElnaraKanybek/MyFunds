@@ -36,6 +36,8 @@ import com.example.myfunds.theme.MyFundsColors
  * warning UI from the original CanIAffordIt screen into a separate
  * reusable Composable function.
  *
+ * By: Youana
+ *
  * The original purchase result information and functionality were
  * already implemented. AI assisted with code organization and
  * separation of the UI component. No new business logic or
