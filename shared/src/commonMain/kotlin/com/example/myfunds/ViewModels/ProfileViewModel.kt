@@ -5,8 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myfunds.Supabase.BadgeRepository
 import com.example.myfunds.Supabase.ProfileRepository
 import com.example.myfunds.Supabase.UserProfile
+import com.example.myfunds.Utils.AppCurrency
+import com.example.myfunds.Utils.CurrencySettings
 import com.example.myfunds.Utils.ProfileValidator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -39,12 +42,18 @@ class ProfileViewModel : ViewModel() {
     var avatarBusy by mutableStateOf(false)
         private set
 
+    // Badges earned in the No-Spend Challenge (ids from Models.Badge)
+    var earnedBadges by mutableStateOf(setOf<String>())
+        private set
+    var badgesError by mutableStateOf<String?>(null)
+        private set
+
     var errors by mutableStateOf(listOf<String>())
         private set
     var message by mutableStateOf<String?>(null)
         private set
 
-    /** Loads name, email, phone and photo link of the signed-in account. */
+    /** Loads name, email, phone, photo link, currency and badges of the signed-in account. */
     fun load() {
         loading = true
         editing = false
@@ -55,12 +64,29 @@ class ProfileViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 profile = ProfileRepository.load()
+                CurrencySettings.current = AppCurrency.fromCode(profile.currency)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 errors = listOf("Could not load your profile: ${e.message ?: "unknown error"}")
             }
             loading = false
+            loadBadges()
+        }
+    }
+
+    /** Badges load separately: if they fail, the rest of the profile still shows. */
+    private fun loadBadges() {
+        badgesError = null
+        viewModelScope.launch {
+            try {
+                earnedBadges = BadgeRepository.loadEarned()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                earnedBadges = emptySet()
+                badgesError = "Could not load your badges."
+            }
         }
     }
 
@@ -145,7 +171,7 @@ class ProfileViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val saved = ProfileRepository.save(nameField, phoneField)
-                profile = saved.copy(avatarUrl = profile.avatarUrl)
+                profile = saved.copy(avatarUrl = profile.avatarUrl, currency = profile.currency)
                 editing = false
                 message = "Profile saved!"
             } catch (e: CancellationException) {

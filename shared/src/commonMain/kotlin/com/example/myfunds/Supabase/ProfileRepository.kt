@@ -10,6 +10,7 @@ data class UserProfile(
     val email: String,
     val phone: String,
     val avatarUrl: String? = null,
+    val currency: String = "CAD",
 )
 
 @Serializable
@@ -18,6 +19,8 @@ private data class ProfileReadRow(
     val name: String,
     val phone: String?,
     @SerialName("avatar_url") val avatarUrl: String?,
+    // Default so the app still works before the currency column is added.
+    val currency: String? = null,
 )
 
 // No default on phone on purpose: a cleared phone is sent as null.
@@ -28,6 +31,9 @@ private data class ProfileWriteRow(
     val name: String,
     val phone: String?,
 )
+
+@Serializable
+private data class CurrencyUpdate(val currency: String)
 
 // No default on purpose: null (photo removed) must be sent.
 @Serializable
@@ -58,6 +64,7 @@ object ProfileRepository {
             email = user.email.orEmpty(),
             phone = row?.phone.orEmpty(),
             avatarUrl = row?.avatarUrl,
+            currency = row?.currency ?: "CAD",
         )
     }
 
@@ -76,5 +83,11 @@ object ProfileRepository {
     suspend fun saveAvatarUrl(url: String?) {
         val user = requireUser()
         db.from("profiles").update(AvatarUpdate(url?.trim())) { filter { eq("id", user.id) } }
+    }
+
+    /** Saves the currency code (CAD, USD...) shown next to every amount. */
+    suspend fun saveCurrency(code: String) {
+        val user = requireUser()
+        db.from("profiles").update(CurrencyUpdate(code)) { filter { eq("id", user.id) } }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.myfunds.Utils.CurrencySettings
 import com.example.myfunds.theme.MyFundsColors
 
 @Composable
@@ -19,7 +20,7 @@ fun MoneyField(value: String, onValueChange: (String) -> Unit, isError: Boolean 
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        prefix = { Text("\$", fontWeight = FontWeight.Bold, color = MyFundsColors.TextSecondary) },
+        prefix = { Text(CurrencySettings.current.symbol, fontWeight = FontWeight.Bold, color = MyFundsColors.TextSecondary) },
         singleLine = true,
         isError = isError,
         shape = RoundedCornerShape(20.dp),

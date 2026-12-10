@@ -1,4 +1,3 @@
-
 package com.example.myfunds.Composables
 
 import androidx.compose.foundation.layout.*
@@ -12,7 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.myfunds.Models.budgetCategories
+import com.example.myfunds.Utils.CurrencySettings
 import com.example.myfunds.theme.MyFundsColors
+
 /**
  * Displays the purchase form used in the Can I Afford It feature.
  *
@@ -111,7 +112,7 @@ fun PurchaseForm(
                     Text("Enter purchase price")
                 },
                 prefix = {
-                    Text("$")
+                    Text(CurrencySettings.current.symbol)
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
