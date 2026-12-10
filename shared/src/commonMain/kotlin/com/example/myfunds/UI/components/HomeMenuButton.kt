@@ -1,3 +1,8 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI usage: 50% (code written with AI assistance)
+ */
+
 package com.example.myfunds.UI.components
 
 import androidx.compose.foundation.background
@@ -42,16 +47,16 @@ fun HomeMenuButton(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
                     .background(MyFundsColors.White.copy(alpha = 0.6f)),
             ) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(14.dp))
             Text(

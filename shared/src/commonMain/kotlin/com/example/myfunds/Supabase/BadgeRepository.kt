@@ -1,3 +1,9 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI Level Up feature: No-Spend Challenge
+ * AI usage: 100% (code generated with AI)
+ */
+
 package com.example.myfunds.Supabase
 
 import io.github.jan.supabase.auth.auth

@@ -1,3 +1,9 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI Level Up feature: No-Spend Challenge
+ * AI usage: 100% (code generated with AI)
+ */
+
 package com.example.myfunds.Models
 
 /** The five No-Spend Challenge badges. The id is what is saved in Supabase, so never rename it. */

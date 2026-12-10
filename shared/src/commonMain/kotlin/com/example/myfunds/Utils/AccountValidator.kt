@@ -1,3 +1,8 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI usage: 50% (code written with AI assistance)
+ */
+
 package com.example.myfunds.Utils
 
 /** Validation for the Account Settings section of the Profile screen. */

@@ -31,10 +31,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.ShoppingCart
 import com.example.myfunds.UI.components.HomeMenuButton
+import com.example.myfunds.UI.nospend.NoSpendChallengeScreen
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import com.example.myfunds.ExternalUriHandler
@@ -142,7 +144,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
-                                .padding(32.dp),
+                                .padding(horizontal = 24.dp, vertical = 16.dp),
 
                             horizontalAlignment = Alignment.CenterHorizontally,
 
@@ -166,7 +168,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             )
 
                             Spacer(
-                                modifier = Modifier.height(40.dp)
+                                modifier = Modifier.height(24.dp)
                             )
 
                             HomeMenuButton(
@@ -176,7 +178,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 onClick = { currentScreen = "profile" }
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             HomeMenuButton(
                                 icon = Icons.Default.CalendarMonth,
@@ -185,7 +187,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 onClick = { currentScreen = "setup" }
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             HomeMenuButton(
                                 icon = Icons.Default.PieChart,
@@ -194,7 +196,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 onClick = { currentScreen = "budget" }
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             HomeMenuButton(
                                 icon = Icons.Default.Dashboard,
@@ -203,7 +205,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 onClick = { currentScreen = "dashboard" }
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             HomeMenuButton(
                                 icon = Icons.Default.ShoppingCart,
@@ -212,7 +214,16 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 onClick = { currentScreen = "purchaseChecker" }
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            HomeMenuButton(
+                                icon = Icons.Default.MoneyOff,
+                                title = "No-Spend Challenge",
+                                color = MyFundsColors.LavenderLight,
+                                onClick = { currentScreen = "noSpend" }
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
 
                             HomeMenuButton(
                                 icon = Icons.AutoMirrored.Filled.MenuBook,
@@ -224,6 +235,29 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             Spacer(modifier = Modifier.height(16.dp))
 
                         }
+                    }
+                }
+
+                // ==================================
+                // NO-SPEND CHALLENGE SCREEN
+                // ==================================
+
+                "noSpend" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        NoSpendChallengeScreen()
                     }
                 }
 
