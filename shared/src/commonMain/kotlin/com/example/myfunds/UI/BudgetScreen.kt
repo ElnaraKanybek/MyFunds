@@ -15,6 +15,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import com.example.myfunds.Composables.Dashboard.NoPlanCard
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myfunds.Calculation.BudgetCalculator
 import com.example.myfunds.Composables.Budget.CategoryCard
+import com.example.myfunds.Composables.Budget.ConfirmDialog
 import com.example.myfunds.Composables.Budget.RebalancePreviewCard
 import com.example.myfunds.Composables.Budget.CategoryIconRow
 import com.example.myfunds.Composables.Budget.CategoryTotalsCard
@@ -65,6 +68,21 @@ fun BudgetScreen(
     LaunchedEffect(ready?.budgets?.size, startCategory) {
         val index = ready?.budgets?.indexOfFirst { it.category == startCategory } ?: -1
         if (index >= 0) pagerState.scrollToPage(index)
+    }
+
+    // "Start new month" asks for confirmation first
+    var showNewMonthConfirm by remember { mutableStateOf(false) }
+    if (showNewMonthConfirm) {
+        ConfirmDialog(
+            title = "Start a new month?",
+            message = "The spent amount of every category goes back to 0. Your budget amounts stay the same.",
+            confirmLabel = "Start new month",
+            onConfirm = {
+                showNewMonthConfirm = false
+                viewModel.startNewMonth(amountTexts.toMap())
+            },
+            onDismiss = { showNewMonthConfirm = false }
+        )
     }
 
     // Needed to start the slide animation when an icon is tapped
@@ -145,7 +163,12 @@ fun BudgetScreen(
                             viewModel.addSpending(budget.category, spendTexts[budget.category] ?: "", amountTexts.toMap())
                             spendTexts[budget.category] = ""
                         },
-                        onToggleLock = { viewModel.toggleLock(budget.category, amountTexts.toMap()) }
+                        onToggleLock = { viewModel.toggleLock(budget.category, amountTexts.toMap()) },
+                        onSetSpent = {
+                            viewModel.setSpent(budget.category, spendTexts[budget.category] ?: "", amountTexts.toMap())
+                            spendTexts[budget.category] = ""
+                        },
+                        onResetSpending = { viewModel.resetSpending(budget.category, amountTexts.toMap()) }
                     )
                 }
 
@@ -154,6 +177,13 @@ fun BudgetScreen(
                     modifier = Modifier.fillMaxWidth().height(52.dp)
                 ) {
                     Text("Rebalance budget", fontWeight = FontWeight.Bold)
+                }
+
+                OutlinedButton(
+                    onClick = { showNewMonthConfirm = true },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Text("Start new month", fontWeight = FontWeight.Bold)
                 }
 
                 Button(

@@ -132,6 +132,44 @@ class BudgetViewModel(
         save(current.flexibleSpending, newBudgets)
     }
 
+    // Replaces the spent total of one category (fixes a mistake). help with AI MARIYA
+    fun setSpent(category: String, spentText: String, amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        val amount = spentText.toDoubleOrNull()
+
+        if (amount == null || amount < 0.0) {
+            _state.value = current.copy(errors = listOf("$category: enter a spent amount of 0 or more."))
+            return
+        }
+        changeSpent(current, amountTexts) { if (it.category == category) it.copy(spent = amount) else it }
+    }
+
+    // Sets the spent amount of one category back to 0. AI MARIYA
+    fun resetSpending(category: String, amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        changeSpent(current, amountTexts) { if (it.category == category) it.copy(spent = 0.0) else it }
+    }
+
+    // "Start new month": sets the spent amount of every category back to 0. AI MARIYA
+    fun startNewMonth(amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        changeSpent(current, amountTexts) { it.copy(spent = 0.0) }
+    }
+
+    // Shared by the three functions above. It keeps the budget amounts the user typed.
+    private fun changeSpent(
+        current: BudgetState.Ready,
+        amountTexts: Map<String, String>,
+        change: (CategoryBudget) -> CategoryBudget
+    ) {
+        val (typedBudgets, errors) = readBudgetTexts(current, amountTexts)
+        if (errors.isNotEmpty()) {
+            _state.value = current.copy(errors = errors)
+            return
+        }
+        save(current.flexibleSpending, typedBudgets.map(change))
+    }//Ai help till here
+
     // Lock or unlock one category (also saves the typed budget amounts) AI MARIYA
     fun toggleLock(category: String, amountTexts: Map<String, String>) {
         val current = _state.value as? BudgetState.Ready ?: return

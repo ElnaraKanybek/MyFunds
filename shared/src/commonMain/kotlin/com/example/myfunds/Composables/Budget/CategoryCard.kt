@@ -33,7 +33,9 @@ fun CategoryCard(
     spendText: String,
     onSpendChange: (String) -> Unit,
     onAddSpending: () -> Unit,
-    onToggleLock: () -> Unit
+    onToggleLock: () -> Unit,
+    onSetSpent: () -> Unit,
+    onResetSpending: () -> Unit
 ) {
     val status = BudgetCalculator.status(budget)
     val remaining = BudgetCalculator.remaining(budget)
@@ -128,5 +130,12 @@ fun CategoryCard(
                 Text("Add spending")
             }
         }
+
+        // Fix mistakes: replace the spent total, or set it back to 0
+        SpendingFixButtons(
+            category = budget.category,
+            onSetTotal = onSetSpent,
+            onReset = onResetSpending
+        )
     }
 }
