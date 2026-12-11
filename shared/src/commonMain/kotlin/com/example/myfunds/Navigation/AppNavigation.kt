@@ -268,6 +268,11 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                             Spacer(modifier = Modifier.height(16.dp))
 
+                            // ABOUT US BUTTON (plain text button)
+
+                            TextButton(onClick = { currentScreen = "about" }) {
+                                Text("About Us")
+                            }
                         }
                     }
                 }
@@ -277,16 +282,10 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                 // ==================================
 
                 "noSpend" -> {
-                            // ABOUT US BUTTON (same style as Sign out)
 
                     NoSpendChallengeScreen(
                         onBack = {
                             currentScreen = "home"
-                            TextButton(onClick = { currentScreen = "about" }) {
-                                Text("About Us")
-                            }
-
-
                         }
                     )
                 }
