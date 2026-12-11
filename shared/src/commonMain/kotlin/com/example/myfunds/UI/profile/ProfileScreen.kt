@@ -1,3 +1,8 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI usage: 50% (code written with AI assistance)
+ */
+
 package com.example.myfunds.UI.profile
 
 import androidx.compose.foundation.background
@@ -20,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myfunds.ViewModels.AccountSettingsViewModel
 import com.example.myfunds.ViewModels.ProfileViewModel
 import com.example.myfunds.theme.MyFundsColors
 
@@ -28,6 +34,7 @@ import com.example.myfunds.theme.MyFundsColors
 fun ProfileScreen(
     onSignOut: () -> Unit,
     viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
+    settings: AccountSettingsViewModel = viewModel { AccountSettingsViewModel() },
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -47,17 +54,27 @@ fun ProfileScreen(
         }
 
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            viewModel.message?.let {
+            listOfNotNull(viewModel.message, settings.message).forEach {
                 Text(it, color = MyFundsColors.Success, fontWeight = FontWeight.Bold)
+            }
+            settings.error?.let {
+                Text(it, color = MyFundsColors.Error, fontWeight = FontWeight.Bold)
             }
             if (viewModel.errors.isNotEmpty()) ProfileErrorCard(viewModel.errors)
 
             if (viewModel.editing) ProfileEditCard(viewModel) else ProfileViewCard(viewModel)
 
-            if (!viewModel.editing) SignOutButton(onSignOut)
+            if (!viewModel.editing) {
+                BadgesCard(viewModel.earnedBadges, viewModel.badgesError)
+                AccountSettingsCard(settings)
+                SignOutButton(onSignOut)
+            }
             Spacer(Modifier.height(8.dp))
         }
     }
 
     if (viewModel.avatarDialogOpen) AvatarDialog(viewModel)
+    if (settings.currencyDialogOpen) CurrencyDialog(settings)
+    if (settings.passwordDialogOpen) ChangePasswordDialog(settings)
+    if (settings.deleteDialogOpen) DeleteAccountDialog(settings, onDeleted = onSignOut)
 }

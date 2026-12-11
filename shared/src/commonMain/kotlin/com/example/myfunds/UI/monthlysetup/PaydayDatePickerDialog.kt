@@ -1,3 +1,8 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI usage: 50% (code written with AI assistance)
+ */
+
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.example.myfunds.UI.monthlysetup
