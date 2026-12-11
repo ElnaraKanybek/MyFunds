@@ -14,6 +14,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        appContext = applicationContext
+
+
+        intent?.data?.toString()?.let { ExternalUriHandler.onNewUri(it) }
 
         // Handle deep links when the app is launched
         intent?.data?.toString()?.let { uri ->
@@ -41,3 +45,5 @@ class MainActivity : ComponentActivity() {
 fun AppAndroidPreview() {
     App()
 }
+
+

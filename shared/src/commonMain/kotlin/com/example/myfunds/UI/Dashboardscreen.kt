@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,11 @@ import com.example.myfunds.theme.MyFundsColors
 import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.ViewModels.DashboardState
 import com.example.myfunds.ViewModels.DashboardViewModel
+
+import com.example.myfunds.sendDashboardSummaryToLauncher
+
+// Colors come from our theme (Theme.kt) through MaterialTheme.colorScheme:
+// primary = teal, secondary = lavender, tertiary = periwinkle, error = red
 
 @Composable
 fun DashboardScreen(
@@ -115,6 +121,22 @@ fun DashboardScreen(
                     ShortcutButton("Monthly Setup", onOpenSetup, Modifier.weight(1f))
                     ShortcutButton("Budget", onOpenBudget, Modifier.weight(1f))
                     ShortcutButton("Can I Afford It?", onOpenAfford, Modifier.weight(1f))
+                }
+
+                Button(
+                    onClick = {
+
+                        val summaryText = "Safe to spend: ${formatMoney(summary.safeToSpendToday)}"
+
+                        sendDashboardSummaryToLauncher(summaryText)
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text("Return to Launcher", fontWeight = FontWeight.Bold)
                 }
             }
         }
