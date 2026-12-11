@@ -1,3 +1,4 @@
+
 package com.example.myfunds.Composables
 
 import androidx.compose.foundation.layout.*
@@ -23,8 +24,11 @@ import com.example.myfunds.theme.MyFundsColors
  * - The remaining budget when financial information is available.
  * - A "Not available" message when no financial summary exists.
  *
- * The remaining budget is retrieved from the ViewModel's financial
- * summary and formatted using the formatMoney utility.
+ * The available spending is retrieved from the ViewModel's financial
+ * summary using remainingBudget, which represents flexible spending
+ * after subtracting recorded expenses.
+ *
+ * Monetary values are formatted using the formatMoney utility.
  *
  * @param viewModel Provides the financial summary and loading state
  *                  required to display the available spending.
@@ -88,7 +92,7 @@ fun AvailableSpendingCard(
                 } else if (viewModel.summary != null) {
                     Text(
                         text = formatMoney(
-                            viewModel.summary!!.flexibleSpending
+                            viewModel.summary!!.remainingBudget
                         ),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MyFundsColors.TextPrimary
@@ -102,7 +106,7 @@ fun AvailableSpendingCard(
                 }
 
                 Text(
-                    text = "Based on your saved monthly budget.",
+                    text = "After recorded expenses.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MyFundsColors.TextSecondary
                 )
