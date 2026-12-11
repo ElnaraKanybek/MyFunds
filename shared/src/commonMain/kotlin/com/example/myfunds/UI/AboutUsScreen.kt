@@ -16,6 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import org.jetbrains.compose.resources.painterResource
+import myfunds.shared.generated.resources.Res
+import myfunds.shared.generated.resources.about
+
 
 // About Us screen: who we are and why we built MyFunds.
 @Composable
@@ -41,6 +49,16 @@ fun AboutUsScreen() {
                 "they can safely spend today. Writing down every purchase is tiring, so " +
                 "MyFunds works from your monthly plan instead. You set your income, your " +
                 "savings goal and your payday, and the app shows what is safe to spend today."
+        )
+        // Team image
+        Image(
+            painter = painterResource(Res.drawable.about),
+            contentDescription = "MyFunds Team",
+            modifier = Modifier
+                .fillMaxWidth(0.75f)
+                .height(180.dp)
+                .clip(RoundedCornerShape(20.dp)),
+            contentScale = ContentScale.Crop
         )
 
         // The team

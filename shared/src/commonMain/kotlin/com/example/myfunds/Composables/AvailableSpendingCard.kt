@@ -88,7 +88,7 @@ fun AvailableSpendingCard(
                 } else if (viewModel.summary != null) {
                     Text(
                         text = formatMoney(
-                            viewModel.summary!!.remainingBudget
+                            viewModel.summary!!.flexibleSpending
                         ),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MyFundsColors.TextPrimary
