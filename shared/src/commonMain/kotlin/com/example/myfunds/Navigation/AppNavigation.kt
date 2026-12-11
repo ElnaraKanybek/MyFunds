@@ -38,11 +38,27 @@ import com.example.myfunds.UI.DashboardScreen
 import com.example.myfunds.theme.MyFundsTheme
 import com.example.myfunds.theme.MyFundsColors
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation3.runtime.deeplink.DeepLinkUri
+import com.example.myfunds.ExternalUriHandler
+import com.example.myfunds.dashboardMatcher
+import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
 
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
+    }
+    LaunchedEffect(Unit) {
+        ExternalUriHandler.listener = { uriString ->
+
+            val matchResult = dashboardMatcher.match(DeepLinkRequest(DeepLinkUri(uriString)))
+
+            if (matchResult != null) {
+
+                currentScreen = "dashboard"
+            }
+        }
     }
 
     MyFundsTheme {

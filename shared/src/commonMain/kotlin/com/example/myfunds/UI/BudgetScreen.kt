@@ -118,7 +118,7 @@ fun BudgetScreen(
     }
 }
 
-// Top card: flexible spending and how much of it is assigned to categories
+// Top card: flexible spending and how much of it is assigned to categories (cool)
 @Composable
 fun CategoryTotalsCard(flexibleSpending: Double, totalBudgeted: Double) {
     val textColor = MaterialTheme.colorScheme.onTertiary

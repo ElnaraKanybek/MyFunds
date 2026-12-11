@@ -30,6 +30,8 @@ import com.example.myfunds.Utils.formatMoney
 import com.example.myfunds.ViewModels.DashboardState
 import com.example.myfunds.ViewModels.DashboardViewModel
 
+import com.example.myfunds.sendDashboardSummaryToLauncher
+
 // Colors come from our theme (Theme.kt) through MaterialTheme.colorScheme:
 // primary = teal, secondary = lavender, tertiary = periwinkle, error = red
 
@@ -106,6 +108,22 @@ fun DashboardScreen(
                     ShortcutButton("Monthly Setup", onOpenSetup, Modifier.weight(1f))
                     ShortcutButton("Budget", onOpenBudget, Modifier.weight(1f))
                     ShortcutButton("Can I Afford It?", onOpenAfford, Modifier.weight(1f))
+                }
+
+                Button(
+                    onClick = {
+
+                        val summaryText = "Safe to spend: ${formatMoney(summary.safeToSpendToday)}"
+
+                        sendDashboardSummaryToLauncher(summaryText)
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text("Return to Launcher", fontWeight = FontWeight.Bold)
                 }
             }
         }
