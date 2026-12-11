@@ -305,15 +305,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 Text("About Us")
                             }
 
-                            Spacer(
-                                modifier = Modifier.height(64.dp)
-                            )
 
-                            // SIGN OUT BUTTON
-
-                            TextButton(onClick = onSignOut) {
-                                Text("Sign out")
-                            }
                         }
                     }
                 }
