@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.example.myfunds.UI.AboutUsScreen
 import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
 import com.example.myfunds.UI.ProfileScreen
@@ -43,6 +44,16 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
+    }
+
+    // Category the Budget screen should open on (null = the first one)
+    var budgetCategory by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    // True when the user opened a screen from the Dashboard, so Back returns to the Dashboard
+    var cameFromDashboard by rememberSaveable {
+        mutableStateOf(false)
     }
 
     MyFundsTheme {
@@ -183,6 +194,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                             Button(
                                 onClick = {
+                                    budgetCategory = null
                                     currentScreen = "budget"
                                 },
                                 modifier = Modifier
@@ -287,6 +299,16 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 modifier = Modifier.height(16.dp)
                             )
 
+                            // ABOUT US BUTTON (same style as Sign out)
+
+                            TextButton(onClick = { currentScreen = "about" }) {
+                                Text("About Us")
+                            }
+
+                            Spacer(
+                                modifier = Modifier.height(64.dp)
+                            )
+
                             // SIGN OUT BUTTON
 
                             TextButton(onClick = onSignOut) {
@@ -316,9 +338,22 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         }
 
                         DashboardScreen(
-                            onOpenSetup = { currentScreen = "setup" },
-                            onOpenBudget = { currentScreen = "budget" },
+                            onOpenSetup = {
+                                cameFromDashboard = true
+                                currentScreen = "setup"
+                            },
+                            onOpenBudget = {
+                                budgetCategory = null
+                                cameFromDashboard = true
+                                currentScreen = "budget"
+                            },
+                            onOpenBudgetCategory = { category ->
+                                budgetCategory = category
+                                cameFromDashboard = true
+                                currentScreen = "budget"
+                            },
                             onOpenAfford = {
+                                cameFromDashboard = true
                                 currentScreen = "purchaseChecker"
                             }
                         )
@@ -360,14 +395,18 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                         Button(
                             onClick = {
-                                currentScreen = "home"
+                                currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                                cameFromDashboard = false
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text("Back")
                         }
 
-                        BudgetScreen(onOpenSetup = { currentScreen = "setup" })
+                        BudgetScreen(
+                            onOpenSetup = { currentScreen = "setup" },
+                            startCategory = budgetCategory
+                        )
                     }
                 }
 
@@ -379,9 +418,33 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                     MonthlySetupScreen(
                         onBack = {
-                            currentScreen = "home"
+                            currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                            cameFromDashboard = false
                         }
                     )
+                }
+
+                // ==================================
+                // ABOUT US SCREEN
+                // ==================================
+
+                "about" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        AboutUsScreen()
+                    }
                 }
 
                 // ==================================
@@ -419,7 +482,8 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                         Button(
                             onClick = {
-                                currentScreen = "home"
+                                currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                                cameFromDashboard = false
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {

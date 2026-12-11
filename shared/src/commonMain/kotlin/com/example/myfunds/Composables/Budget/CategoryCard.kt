@@ -12,6 +12,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,7 +32,8 @@ fun CategoryCard(
     onAmountChange: (String) -> Unit,
     spendText: String,
     onSpendChange: (String) -> Unit,
-    onAddSpending: () -> Unit
+    onAddSpending: () -> Unit,
+    onToggleLock: () -> Unit
 ) {
     val status = BudgetCalculator.status(budget)
     val remaining = BudgetCalculator.remaining(budget)
@@ -88,6 +90,20 @@ fun CategoryCard(
             color = barColor,
             trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
+
+        // Lock: a locked category is never changed by the rebalancer AI MARIYA
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                if (budget.locked) "Locked (rebalancer will not change it)" else "Unlocked",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Switch(checked = budget.locked, onCheckedChange = { onToggleLock() })
+        }
 
         OutlinedTextField(
             value = amountText,

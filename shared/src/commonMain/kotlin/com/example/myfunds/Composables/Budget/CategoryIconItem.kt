@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 
 // One item in the icon row: a round icon with the category name under it.
 // The selected category uses the primary color. A red dot means "over the limit".
+// was done with the help of ai MARIYA
 @Composable
 fun CategoryIconItem(
     category: String,

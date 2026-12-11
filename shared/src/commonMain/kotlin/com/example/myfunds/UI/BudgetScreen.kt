@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +17,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import com.example.myfunds.Composables.Dashboard.NoPlanCard
+import com.example.myfunds.Composables.Dashboard.WarningBanner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myfunds.Calculation.BudgetCalculator
 import com.example.myfunds.Composables.Budget.CategoryCard
+import com.example.myfunds.Composables.Budget.RebalancePreviewCard
 import com.example.myfunds.Composables.Budget.CategoryIconRow
 import com.example.myfunds.Composables.Budget.CategoryTotalsCard
 import com.example.myfunds.ViewModels.BudgetState
@@ -32,6 +36,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BudgetScreen(
     onOpenSetup: () -> Unit,
+    startCategory: String? = null,   // category to show first (from the Dashboard Watchlist)
     viewModel: BudgetViewModel = viewModel { BudgetViewModel() }
 ) {
     val state by viewModel.state.collectAsState()
@@ -56,6 +61,12 @@ fun BudgetScreen(
 
     // The carousel: one page per category. It remembers which page is showing.
     val pagerState = rememberPagerState(pageCount = { ready?.budgets?.size ?: 0 })
+    // If we came from the Watchlist, jump to that category once the budgets are loaded
+    LaunchedEffect(ready?.budgets?.size, startCategory) {
+        val index = ready?.budgets?.indexOfFirst { it.category == startCategory } ?: -1
+        if (index >= 0) pagerState.scrollToPage(index)
+    }
+
     // Needed to start the slide animation when an icon is tapped
     val scope = rememberCoroutineScope()
 
@@ -97,6 +108,15 @@ fun BudgetScreen(
                     WarningBanner(message)
                 }
 
+                // The rebalancer's suggestion (only shown after tapping "Rebalance budget") AI MARIYA
+                s.proposal?.let { proposal ->
+                    RebalancePreviewCard(
+                        result = proposal,
+                        onAccept = { viewModel.acceptRebalance() },
+                        onDiscard = { viewModel.discardRebalance() }
+                    )
+                }
+
                 // Icon row: the highlighted icon follows the pager.
                 // Tapping an icon slides the pager to that category.
                 CategoryIconRow(
@@ -124,8 +144,16 @@ fun BudgetScreen(
                         onAddSpending = {
                             viewModel.addSpending(budget.category, spendTexts[budget.category] ?: "", amountTexts.toMap())
                             spendTexts[budget.category] = ""
-                        }
+                        },
+                        onToggleLock = { viewModel.toggleLock(budget.category, amountTexts.toMap()) }
                     )
+                }
+
+                OutlinedButton(
+                    onClick = { viewModel.rebalance(amountTexts.toMap()) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Text("Rebalance budget", fontWeight = FontWeight.Bold)
                 }
 
                 Button(
