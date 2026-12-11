@@ -56,8 +56,12 @@ import com.example.myfunds.theme.MyFundsColors
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import com.example.myfunds.ExternalUriHandler
 import com.example.myfunds.dashboardMatcher
+import com.example.myfunds.NoSpendScreenKey
+import com.example.myfunds.decodeUriText
+import com.example.myfunds.noSpendMatcher
+import com.example.myfunds.sendNoSpendResultToLauncher
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
@@ -81,17 +85,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
     }
-    LaunchedEffect(Unit) {
-        ExternalUriHandler.listener = { uriString ->
-
-            val matchResult = dashboardMatcher.match(DeepLinkRequest(DeepLinkUri(uriString)))
-
-            if (matchResult != null) {
-
-                currentScreen = "dashboard"
-            }
-        }
-    }
 
     // Category the Budget screen should open on (null = the first one)
     var budgetCategory by rememberSaveable {
@@ -103,12 +96,32 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
         mutableStateOf(false)
     }
 
+    // Set when the Impulse Pause launcher opened the No-Spend Challenge, so the
+    // screen can show why and offer a way back. Null when opened from Home.
+    var noSpendRequest by remember {
+        mutableStateOf<NoSpendScreenKey?>(null)
+    }
+
+    // One listener for every launcher. ExternalUriHandler holds a single
+    // listener, so setting it twice would make the second replace the first.
     DisposableEffect(Unit) {
         ExternalUriHandler.listener = { uri ->
+            val request = DeepLinkRequest(DeepLinkUri(uri))
+            val noSpendKey = noSpendMatcher.match(request)?.key as? NoSpendScreenKey
             val path = uri.substringBefore("?").substringAfterLast("/")
 
-            if (path == "guide") {
-                currentScreen = "guide"
+            when {
+                // Mariya's launcher
+                dashboardMatcher.match(request) != null -> currentScreen = "dashboard"
+
+                // Elnara's launcher (Impulse Pause)
+                noSpendKey != null -> {
+                    noSpendRequest = noSpendKey.copy(item = decodeUriText(noSpendKey.item))
+                    currentScreen = "noSpend"
+                }
+
+                // Youana's launcher
+                path == "guide" -> currentScreen = "guide"
             }
         }
         onDispose {
@@ -206,30 +219,6 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             )
 
                             Spacer(modifier = Modifier.height(10.dp))
-                            // 3. BUDGET BUTTON - PERIWINKLE
-
-                            Button(
-                                onClick = {
-                                    budgetCategory = null
-                                    currentScreen = "budget"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Periwinkle,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Budget",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
                             HomeMenuButton(
                                 icon = Icons.Default.CalendarMonth,
                                 title = "Monthly Setup",
@@ -243,7 +232,11 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                                 icon = Icons.Default.PieChart,
                                 title = "Budget",
                                 color = MyFundsColors.Periwinkle,
-                                onClick = { currentScreen = "budget" }
+                                onClick = {
+                                    // Open on the first category, not the last one viewed
+                                    budgetCategory = null
+                                    currentScreen = "budget"
+                                }
                             )
 
                             Spacer(modifier = Modifier.height(10.dp))
@@ -302,6 +295,14 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                     NoSpendChallengeScreen(
                         onBack = {
                             currentScreen = "home"
+                        },
+                        launchRequest = noSpendRequest,
+                        onReturnToLauncher = { result ->
+                            // Hand the result back, and leave MyFunds on Home
+                            // in case the user comes back to it later.
+                            noSpendRequest = null
+                            currentScreen = "home"
+                            sendNoSpendResultToLauncher(result)
                         }
                     )
                 }

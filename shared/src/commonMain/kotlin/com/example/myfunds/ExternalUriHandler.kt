@@ -14,9 +14,6 @@ object ExternalUriHandler {
                 // When a listener is set and `cached` is not empty,
                 // immediately invoke the listener with the cached URI
                 cached?.let { value.invoke(it) }
-                cached?.let { uri ->
-                    value.invoke(uri)
-                }
 
                 cached = null
             }
