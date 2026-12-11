@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myfunds.NoSpendScreenKey
 import com.example.myfunds.ViewModels.NoSpendViewModel
 import com.example.myfunds.theme.MyFundsColors
 
@@ -43,14 +44,32 @@ import com.example.myfunds.theme.MyFundsColors
 @Composable
 fun NoSpendChallengeScreen(
     onBack: () -> Unit,
+    launchRequest: NoSpendScreenKey? = null,
+    onReturnToLauncher: (String) -> Unit = {},
     viewModel: NoSpendViewModel = viewModel { NoSpendViewModel() },
 ) {
     LaunchedEffect(Unit) { viewModel.load() }
 
+    // The launcher picks the length; the tabs ignore it if a challenge is already running.
+    LaunchedEffect(launchRequest) {
+        launchRequest?.let { viewModel.selectDuration(it.days) }
+    }
+
+    // What Impulse Pause shows when the user comes back.
+    fun launcherResult(item: String): String {
+        val p = viewModel.progress ?: return "No challenge started. $item is still on your mind."
+        return "Resisting $item: day ${p.currentDay} of ${p.durationDays}, ${p.currentStreak}-day streak."
+    }
+
+    // Opened from the launcher, Back returns there instead of to Home.
+    val goBack = {
+        if (launchRequest != null) onReturnToLauncher(launcherResult(launchRequest.item)) else onBack()
+    }
+
     Column(Modifier.fillMaxSize().background(MyFundsColors.Background)) {
         // Header: back arrow and centred title
         Box(Modifier.fillMaxWidth().background(MyFundsColors.White).padding(horizontal = 8.dp, vertical = 6.dp)) {
-            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
+            IconButton(onClick = goBack, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MyFundsColors.TextPrimary)
             }
             Text(
@@ -78,6 +97,15 @@ fun NoSpendChallengeScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            launchRequest?.let { request ->
+                LauncherBanner(
+                    item = request.item,
+                    days = request.days,
+                    challengeRunning = progress != null,
+                    onReturn = goBack,
+                )
+            }
+
             DurationTabs(
                 selected = viewModel.selectedDuration,
                 locked = viewModel.challenge != null,
