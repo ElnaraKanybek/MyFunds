@@ -5,6 +5,7 @@ data class CategoryBudget(
     val category: String,
     val budgeted: Double,
     val spent: Double,
+    val locked: Boolean = false,   // a locked budget is never changed by the rebalancer
 )
 
 /** The six fixed categories from our proposal. */
