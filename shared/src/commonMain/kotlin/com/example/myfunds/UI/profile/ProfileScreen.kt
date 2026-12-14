@@ -36,7 +36,10 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
     settings: AccountSettingsViewModel = viewModel { AccountSettingsViewModel() },
 ) {
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(Unit) {
+        settings.reset()
+        viewModel.load()
+    }
 
     Column(
         modifier = Modifier

@@ -174,6 +174,20 @@ class AccountSettingsViewModel : ViewModel() {
         }
     }
 
+    /** Called when the Profile screen opens, so nothing carries over from a previous account. */
+    fun reset() {
+        clearMessages()
+        currencyDialogOpen = false
+        passwordDialogOpen = false
+        deleteDialogOpen = false
+        currentPassword = ""
+        newPassword = ""
+        confirmPassword = ""
+        passwordErrors = emptyList()
+        deleteConfirmText = ""
+        deleteError = null
+    }
+
     private fun clearMessages() {
         message = null
         error = null
