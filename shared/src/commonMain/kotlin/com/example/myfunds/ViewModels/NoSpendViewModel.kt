@@ -61,8 +61,15 @@ class NoSpendViewModel : ViewModel() {
         get() = challenge?.let { NoSpendCalculator.canMarkToday(it, today()) } == true && !busy
 
     fun load() {
+        // This ViewModel outlives sign-out, so clear the previous account's state first.
         loading = true
         error = null
+        message = null
+        challenge = null
+        earnedBadges = emptySet()
+        selectedDuration = 7
+        rulesOpen = false
+        endDialogOpen = false
         viewModelScope.launch {
             try {
                 earnedBadges = BadgeRepository.loadEarned()
