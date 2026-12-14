@@ -72,6 +72,8 @@ kotlin {
 
             // Navigation 3
             implementation(libs.androidx.navigation3.ui)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.json)
 
             // Supabase
             implementation(project.dependencies.platform(libs.supabase.bom))

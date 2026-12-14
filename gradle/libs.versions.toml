@@ -48,6 +48,7 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 
 # Navigation 3 - Kotlin Multiplatform
 androidx-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "multiplatform-nav3-ui" }
+jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "multiplatform-nav3-ui" }
 
 # Supabase (versions come from the BOM)
 supabase-bom = { module = "io.github.jan-tennert.supabase:bom", version.ref = "supabase" }

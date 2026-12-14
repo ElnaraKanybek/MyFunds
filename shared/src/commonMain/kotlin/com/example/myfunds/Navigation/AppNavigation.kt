@@ -63,6 +63,8 @@ import com.example.myfunds.noSpendMatcher
 import com.example.myfunds.sendNoSpendResultToLauncher
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
+import androidx.compose.runtime.LaunchedEffect
+import com.example.myfunds.dashboardMatcher
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
 
@@ -84,6 +86,17 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
+    }
+    LaunchedEffect(Unit) {
+        ExternalUriHandler.listener = { uriString ->
+
+            val matchResult = dashboardMatcher.match(DeepLinkRequest(DeepLinkUri(uriString)))
+
+            if (matchResult != null) {
+
+                currentScreen = "dashboard"
+            }
+        }
     }
 
     // Category the Budget screen should open on (null = the first one)
