@@ -1,6 +1,7 @@
 package com.example.myfunds.Repositories
 
 import com.example.myfunds.Models.CategoryBudget
+import com.example.myfunds.Supabase.SupabaseBudgetRepository
 
 /** Where the category budgets and recorded spending are stored. */
 interface BudgetRepository {
@@ -18,5 +19,5 @@ class InMemoryBudgetRepository : BudgetRepository {
 }
 
 object BudgetRepositoryProvider {
-    val repository: BudgetRepository = InMemoryBudgetRepository()
+    val repository: BudgetRepository = SupabaseBudgetRepository()
 }

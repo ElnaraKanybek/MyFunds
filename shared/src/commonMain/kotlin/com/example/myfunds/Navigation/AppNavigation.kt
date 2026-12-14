@@ -1,4 +1,3 @@
-
 package com.example.myfunds.Navigation
 
 import androidx.compose.foundation.background
@@ -28,11 +27,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.MoneyOff
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.ShoppingCart
+import com.example.myfunds.UI.components.HomeMenuButton
+import com.example.myfunds.UI.nospend.NoSpendChallengeScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import com.example.myfunds.ExternalUriHandler
 
+import com.example.myfunds.UI.AboutUsScreen
 import com.example.myfunds.UI.BudgetScreen
 import com.example.myfunds.UI.BudgetingGuideScreen
-import com.example.myfunds.UI.ProfileScreen
-import com.example.myfunds.UI.MonthlySetupScreen
+import com.example.myfunds.UI.profile.ProfileScreen
+import com.example.myfunds.Supabase.ProfileRepository
+import com.example.myfunds.Utils.AppCurrency
+import com.example.myfunds.Utils.CurrencySettings
+import com.example.myfunds.UI.monthlysetup.MonthlySetupScreen
 import com.example.myfunds.UI.CanIAffordItScreen
 import com.example.myfunds.UI.DashboardScreen
 import com.example.myfunds.theme.MyFundsTheme
@@ -40,11 +56,33 @@ import com.example.myfunds.theme.MyFundsColors
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation3.runtime.deeplink.DeepLinkUri
-import com.example.myfunds.ExternalUriHandler
 import com.example.myfunds.dashboardMatcher
+import com.example.myfunds.NoSpendScreenKey
+import com.example.myfunds.decodeUriText
+import com.example.myfunds.noSpendMatcher
+import com.example.myfunds.sendNoSpendResultToLauncher
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.deeplink.DeepLinkRequest
+import androidx.compose.runtime.LaunchedEffect
+import com.example.myfunds.dashboardMatcher
 @Composable
 fun AppNavigation(onSignOut: () -> Unit = {}) {
+
+    // Load the user's currency once, so every screen shows the right symbol.
+    LaunchedEffect(Unit) {
+        try {
+            CurrencySettings.current = AppCurrency.fromCode(ProfileRepository.load().currency)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            CurrencySettings.reset()
+        }
+    }
+
+    // The next user who signs in on this device starts with the default currency.
+    val signOut = {
+        CurrencySettings.reset()
+        onSignOut()
+    }
 
     var currentScreen by rememberSaveable {
         mutableStateOf("home")
@@ -60,6 +98,51 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
             }
         }
     }
+
+    // Category the Budget screen should open on (null = the first one)
+    var budgetCategory by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    // True when the user opened a screen from the Dashboard, so Back returns to the Dashboard
+    var cameFromDashboard by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    // Set when the Impulse Pause launcher opened the No-Spend Challenge, so the
+    // screen can show why and offer a way back. Null when opened from Home.
+    var noSpendRequest by remember {
+        mutableStateOf<NoSpendScreenKey?>(null)
+    }
+
+    // One listener for every launcher. ExternalUriHandler holds a single
+    // listener, so setting it twice would make the second replace the first.
+    DisposableEffect(Unit) {
+        ExternalUriHandler.listener = { uri ->
+            val request = DeepLinkRequest(DeepLinkUri(uri))
+            val noSpendKey = noSpendMatcher.match(request)?.key as? NoSpendScreenKey
+            val path = uri.substringBefore("?").substringAfterLast("/")
+
+            when {
+                // Mariya's launcher
+                dashboardMatcher.match(request) != null -> currentScreen = "dashboard"
+
+                // Elnara's launcher (Impulse Pause)
+                noSpendKey != null -> {
+                    noSpendRequest = noSpendKey.copy(item = decodeUriText(noSpendKey.item))
+                    currentScreen = "noSpend"
+                }
+
+                // Youana's launcher
+                path == "guide" -> currentScreen = "guide"
+            }
+        }
+        onDispose {
+            ExternalUriHandler.listener = null
+        }
+    }
+
+
 
     MyFundsTheme {
 
@@ -114,7 +197,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
-                                .padding(32.dp),
+                                .padding(horizontal = 24.dp, vertical = 16.dp),
 
                             horizontalAlignment = Alignment.CenterHorizontally,
 
@@ -138,178 +221,103 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             )
 
                             Spacer(
-                                modifier = Modifier.height(40.dp)
+                                modifier = Modifier.height(24.dp)
                             )
 
-                            // 1. PROFILE BUTTON - TEAL
-
-                            Button(
-                                onClick = {
-                                    currentScreen = "profile"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Teal,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Profile",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                            HomeMenuButton(
+                                icon = Icons.Default.Person,
+                                title = "Profile",
+                                color = MyFundsColors.Teal,
+                                onClick = { currentScreen = "profile" }
                             )
 
-                            // 2. MONTHLY BUDGET BUTTON - TEAL
-
-                            Button(
-                                onClick = {
-                                    currentScreen = "setup"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Teal,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Monthly Budget",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            HomeMenuButton(
+                                icon = Icons.Default.CalendarMonth,
+                                title = "Monthly Setup",
+                                color = MyFundsColors.Teal,
+                                onClick = { currentScreen = "setup" }
                             )
 
-                            // 3. BUDGET BUTTON - PERIWINKLE
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Button(
+                            HomeMenuButton(
+                                icon = Icons.Default.PieChart,
+                                title = "Budget",
+                                color = MyFundsColors.Periwinkle,
                                 onClick = {
+                                    // Open on the first category, not the last one viewed
+                                    budgetCategory = null
                                     currentScreen = "budget"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Periwinkle,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Budget",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                                }
                             )
 
-                            // 4. DASHBOARD BUTTON - PERIWINKLE
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Button(
-                                onClick = {
-                                    currentScreen = "dashboard"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Periwinkle,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Dashboard",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                            HomeMenuButton(
+                                icon = Icons.Default.Dashboard,
+                                title = "Dashboard",
+                                color = MyFundsColors.Periwinkle,
+                                onClick = { currentScreen = "dashboard" }
                             )
 
-                            // 5. CAN I AFFORD IT? BUTTON - LAVENDER
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Button(
-                                onClick = {
-                                    currentScreen = "purchaseChecker"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.Lavender,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Can I Afford It?",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                            HomeMenuButton(
+                                icon = Icons.Default.ShoppingCart,
+                                title = "Can I Afford It?",
+                                color = MyFundsColors.Lavender,
+                                onClick = { currentScreen = "purchaseChecker" }
                             )
 
-                            // 6. BUDGETING GUIDE BUTTON - SOFT MINT
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            Button(
-                                onClick = {
-                                    currentScreen = "guide"
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-
-                                shape = MaterialTheme.shapes.large,
-
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MyFundsColors.TealLight,
-                                    contentColor = MyFundsColors.TextPrimary
-                                )
-                            ) {
-                                Text(
-                                    text = "Budgeting Guide",
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-
-                            Spacer(
-                                modifier = Modifier.height(16.dp)
+                            HomeMenuButton(
+                                icon = Icons.Default.MoneyOff,
+                                title = "No-Spend Challenge",
+                                color = MyFundsColors.LavenderLight,
+                                onClick = { currentScreen = "noSpend" }
                             )
 
-                            // SIGN OUT BUTTON
+                            Spacer(modifier = Modifier.height(10.dp))
 
-                            TextButton(onClick = onSignOut) {
-                                Text("Sign out")
+                            HomeMenuButton(
+                                icon = Icons.AutoMirrored.Filled.MenuBook,
+                                title = "Budgeting Guide",
+                                color = MyFundsColors.TealLight,
+                                onClick = { currentScreen = "guide" }
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // ABOUT US BUTTON (plain text button)
+
+                            TextButton(onClick = { currentScreen = "about" }) {
+                                Text("About Us")
                             }
                         }
                     }
+                }
+
+                // ==================================
+                // NO-SPEND CHALLENGE SCREEN
+                // ==================================
+
+                "noSpend" -> {
+
+                    NoSpendChallengeScreen(
+                        onBack = {
+                            currentScreen = "home"
+                        },
+                        launchRequest = noSpendRequest,
+                        onReturnToLauncher = { result ->
+                            // Hand the result back, and leave MyFunds on Home
+                            // in case the user comes back to it later.
+                            noSpendRequest = null
+                            currentScreen = "home"
+                            sendNoSpendResultToLauncher(result)
+                        }
+                    )
                 }
 
                 // ==================================
@@ -332,9 +340,22 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                         }
 
                         DashboardScreen(
-                            onOpenSetup = { currentScreen = "setup" },
-                            onOpenBudget = { currentScreen = "budget" },
+                            onOpenSetup = {
+                                cameFromDashboard = true
+                                currentScreen = "setup"
+                            },
+                            onOpenBudget = {
+                                budgetCategory = null
+                                cameFromDashboard = true
+                                currentScreen = "budget"
+                            },
+                            onOpenBudgetCategory = { category ->
+                                budgetCategory = category
+                                cameFromDashboard = true
+                                currentScreen = "budget"
+                            },
                             onOpenAfford = {
+                                cameFromDashboard = true
                                 currentScreen = "purchaseChecker"
                             }
                         )
@@ -360,7 +381,7 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
                             Text("Back")
                         }
 
-                        ProfileScreen(onSignOut = onSignOut)
+                        ProfileScreen(onSignOut = signOut)
                     }
                 }
 
@@ -376,14 +397,18 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                         Button(
                             onClick = {
-                                currentScreen = "home"
+                                currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                                cameFromDashboard = false
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text("Back")
                         }
 
-                        BudgetScreen(onOpenSetup = { currentScreen = "setup" })
+                        BudgetScreen(
+                            onOpenSetup = { currentScreen = "setup" },
+                            startCategory = budgetCategory
+                        )
                     }
                 }
 
@@ -395,9 +420,33 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                     MonthlySetupScreen(
                         onBack = {
-                            currentScreen = "home"
+                            currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                            cameFromDashboard = false
                         }
                     )
+                }
+
+                // ==================================
+                // ABOUT US SCREEN
+                // ==================================
+
+                "about" -> {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+
+                        Button(
+                            onClick = {
+                                currentScreen = "home"
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Back")
+                        }
+
+                        AboutUsScreen()
+                    }
                 }
 
                 // ==================================
@@ -435,21 +484,15 @@ fun AppNavigation(onSignOut: () -> Unit = {}) {
 
                         Button(
                             onClick = {
-                                currentScreen = "home"
+                                currentScreen = if (cameFromDashboard) "dashboard" else "home"
+                                cameFromDashboard = false
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text("Back")
                         }
 
-                        CanIAffordItScreen(
-                            onAskAIAdvisor = { result ->
-
-                                // AI Purchase Checker navigation
-                                // will be connected when that screen is implemented.
-
-                            }
-                        )
+                        CanIAffordItScreen()
                     }
                 }
             }

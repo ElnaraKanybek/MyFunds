@@ -1,3 +1,4 @@
+
 package com.example.myfunds
 
 import android.content.Intent
@@ -14,14 +15,26 @@ class MainActivity : ComponentActivity() {
 
         intent?.data?.toString()?.let { ExternalUriHandler.onNewUri(it) }
 
+        // Handle deep links when the app is launched
+        intent?.data?.toString()?.let { uri ->
+            ExternalUriHandler.onNewUri(uri)
+        }
+
         setContent {
             App()
         }
     }
 
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.data?.toString()?.let { ExternalUriHandler.onNewUri(it) }
+        setIntent(intent)
+
+        // Handle deep links when the app is already running
+        intent.data?.toString()?.let { uri ->
+            ExternalUriHandler.onNewUri(uri)
+        }
     }
 }
+
+
+

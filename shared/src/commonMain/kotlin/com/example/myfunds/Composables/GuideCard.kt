@@ -21,22 +21,34 @@ import androidx.compose.ui.layout.ContentScale
 import com.example.myfunds.theme.MyFundsColors
 
 /**
- * Displays an informational card for the Budgeting Guide screen.
+ * Displays an informational card in the Budgeting Guide screen.
  *
- * Each card contains a full-color illustration, a title, a subtitle,
- * and a detailed description to provide students with practical
- * financial education and budgeting advice.
+ * Each card presents:
+ * - An illustration representing the budgeting topic.
+ * - A title identifying the topic.
+ * - A subtitle introducing the subject.
+ * - Detailed information providing practical budgeting advice.
  *
- * The card is static and does not perform any navigation or
- * interactive actions.
+ * The card uses a customizable background color and a rounded
+ * layout to maintain a consistent visual design.
+ *
+ * This is a static UI component and does not perform navigation
+ * or interactive actions.
  *
  * @param title The heading displayed at the top of the card.
  * @param subtitle A short description introducing the topic.
  * @param icon The illustration displayed beside the card content.
  * @param details Detailed information or practical budgeting advice.
  * @param backgroundColor The background color used for the card.
+ *
+ * AI Contribution: 20%.
+ * AI assisted with organizing the existing card interface into
+ * a reusable Composable function and improving code structure.
+ * The card's purpose, displayed content, and visual elements
+ * were part of the original implementation.
+ *
+ * By: Youana
  */
-
 @Composable
 
 fun GuideCard(

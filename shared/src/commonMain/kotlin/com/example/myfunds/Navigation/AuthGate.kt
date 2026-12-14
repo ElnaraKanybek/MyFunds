@@ -1,3 +1,8 @@
+/*
+ * Owner: Elnara Kanybek
+ * AI usage: 50% (code written with AI assistance)
+ */
+
 package com.example.myfunds.Navigation
 
 import androidx.compose.foundation.background
@@ -12,11 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.myfunds.UI.LoginScreen
-import com.example.myfunds.UI.RegisterScreen
 import com.example.myfunds.ViewModels.AuthViewModel
 import com.example.myfunds.theme.MyFundsColors
 import com.example.myfunds.theme.MyFundsTheme
+import com.example.myfunds.UI.auth.LoginScreen
+import com.example.myfunds.UI.auth.RegisterScreen
 
 /**
  * Only shows [content] when a user is signed in.

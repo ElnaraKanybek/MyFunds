@@ -28,6 +28,12 @@ object BudgetCalculator {
         return (budget.spent / budget.budgeted).toFloat().coerceIn(0f, 1f)
     }
 
+    /** Categories at their limit or over it. The ones that are over come first. */
+    fun watchlist(budgets: List<CategoryBudget>): List<CategoryBudget> =
+        budgets
+            .filter { status(it) != CategoryStatus.OK }
+            .sortedBy { if (status(it) == CategoryStatus.OVER) 0 else 1 }
+
     /** Returns a list of error messages. Empty list = the budgets can be saved. */
     fun validate(budgets: List<CategoryBudget>, flexibleSpending: Double): List<String> {
         val errors = mutableListOf<String>()

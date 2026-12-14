@@ -3,6 +3,8 @@ package com.example.myfunds.ViewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myfunds.Calculation.BudgetCalculator
+import com.example.myfunds.Calculation.BudgetRebalancer
+import com.example.myfunds.Calculation.RebalanceResult
 import com.example.myfunds.Calculation.PlanCalculator
 import com.example.myfunds.Models.CategoryBudget
 import com.example.myfunds.Models.budgetCategories
@@ -25,7 +27,8 @@ sealed interface BudgetState {
     data class Ready(
         val flexibleSpending: Double,
         val budgets: List<CategoryBudget>,
-        val errors: List<String> = emptyList()               // validation messages to show
+        val errors: List<String> = emptyList(),              // validation messages to show
+        val proposal: RebalanceResult? = null                // rebalance suggestion waiting for Accept or Discard
     ) : BudgetState
 }
 
@@ -61,7 +64,7 @@ class BudgetViewModel(
                     _state.value = BudgetState.Ready(flexible, budgets)
                 }
             } catch (e: Exception) {
-                _state.value = BudgetState.Error("Could not load your budget. Please try again.")
+                _state.value = BudgetState.Error("Could not load your budget: ${e.message}")
             }
         }
     }
@@ -129,13 +132,94 @@ class BudgetViewModel(
         save(current.flexibleSpending, newBudgets)
     }
 
+    // Replaces the spent total of one category (fixes a mistake). help with AI MARIYA
+    fun setSpent(category: String, spentText: String, amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        val amount = spentText.toDoubleOrNull()
+
+        if (amount == null || amount < 0.0) {
+            _state.value = current.copy(errors = listOf("$category: enter a spent amount of 0 or more."))
+            return
+        }
+        changeSpent(current, amountTexts) { if (it.category == category) it.copy(spent = amount) else it }
+    }
+
+    // Sets the spent amount of one category back to 0. AI MARIYA
+    fun resetSpending(category: String, amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        changeSpent(current, amountTexts) { if (it.category == category) it.copy(spent = 0.0) else it }
+    }
+
+    // "Start new month": sets the spent amount of every category back to 0. AI MARIYA
+    fun startNewMonth(amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        changeSpent(current, amountTexts) { it.copy(spent = 0.0) }
+    }
+
+    // Shared by the three functions above. It keeps the budget amounts the user typed.
+    private fun changeSpent(
+        current: BudgetState.Ready,
+        amountTexts: Map<String, String>,
+        change: (CategoryBudget) -> CategoryBudget
+    ) {
+        val (typedBudgets, errors) = readBudgetTexts(current, amountTexts)
+        if (errors.isNotEmpty()) {
+            _state.value = current.copy(errors = errors)
+            return
+        }
+        save(current.flexibleSpending, typedBudgets.map(change))
+    }//Ai help till here
+
+    // Lock or unlock one category (also saves the typed budget amounts) AI MARIYA
+    fun toggleLock(category: String, amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        val (typedBudgets, errors) = readBudgetTexts(current, amountTexts)
+        if (errors.isNotEmpty()) {
+            _state.value = current.copy(errors = errors)
+            return
+        }
+        val newBudgets = typedBudgets.map {
+            if (it.category == category) it.copy(locked = !it.locked) else it
+        }
+        save(current.flexibleSpending, newBudgets)
+    }
+
+    // "Rebalance budget" button: only makes a suggestion, nothing is saved yet
+    fun rebalance(amountTexts: Map<String, String>) {
+        val current = _state.value as? BudgetState.Ready ?: return
+        val (typedBudgets, errors) = readBudgetTexts(current, amountTexts)
+        if (errors.isNotEmpty()) {
+            _state.value = current.copy(errors = errors)
+            return
+        }
+        val result = BudgetRebalancer.rebalance(typedBudgets, current.flexibleSpending)
+        if (result.changes.isEmpty()) {
+            _state.value = current.copy(errors = listOf(result.message), proposal = null)
+        } else {
+            _state.value = current.copy(errors = emptyList(), proposal = result)
+        }
+    }
+
+    // "Accept": save the suggested budgets
+    fun acceptRebalance() {
+        val current = _state.value as? BudgetState.Ready ?: return
+        val proposal = current.proposal ?: return
+        save(current.flexibleSpending, proposal.proposed)
+    }
+
+    // "Discard": forget the suggestion, nothing changes AI UNTIL HERE
+    fun discardRebalance() {
+        val current = _state.value as? BudgetState.Ready ?: return
+        _state.value = current.copy(proposal = null)
+    }
+
     private fun save(flexible: Double, budgets: List<CategoryBudget>) {
         viewModelScope.launch {
             try {
                 budgetRepository.saveBudgets(budgets)
                 _state.value = BudgetState.Ready(flexible, budgets)
             } catch (e: Exception) {
-                _state.value = BudgetState.Error("Could not save your budget. Please try again.")
+                _state.value = BudgetState.Error("Could not save your budget: ${e.message}")
             }
         }
     }
