@@ -27,6 +27,15 @@ MyFunds aims to make financial planning simpler and help students make informed 
 
 ---
 
+## Why We Built This
+
+As students, we know how hard it is to manage money while juggling school, part-time jobs and everyday expenses. Most budgeting apps are built for adults with steady salaries, not for students whose income changes from month to month. We wanted something that answers the questions students actually ask: *How much can I spend today? Can I afford this right now? When will I be able to?*
+
+So we built the app we wished we had. MyFunds turns your income, fixed expenses and savings goals into a simple daily spending limit. It checks purchases before you make them, and it helps you build better habits through challenges and quick budgeting tips.
+
+---
+---
+
 ## Quick-start
 
 ### Prerequisites
